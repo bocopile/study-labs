@@ -13,8 +13,6 @@ spec:
       labels:
         app.kubernetes.io/name: nginx
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: kind-worker2
       containers:
         - name: nginx
           image: nginx

@@ -18,6 +18,8 @@ limactl start --name=cilium-lab --tty=false \
   Cilium/vm/cilium-lab.yaml
 ```
 
+Cilium 설치 전 상태를 보려면 `limactl start`에 `--param installCilium=false`를 더하고, VM 안에서 `bash common/install-cilium.sh`로 설치한다. 순서는 [3주차 안내](../week03/README.md)에 있다.
+
 ```bash
 # VM 안에서
 cd /mnt/study-labs/Cilium

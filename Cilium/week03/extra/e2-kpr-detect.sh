@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # LAB-03-E2 (읽기 전용): kube-proxy 대체 값은 누가 정했나?
 # 블로그의 원래 질문은 k3s VM(cilium-lab) 전용이다. kind 에는 kube-proxy 가 있으므로 대조군으로 본다.
-source "$(dirname "$0")/../common/kind/lib.sh"
+source "$(dirname "$0")/../../common/kind/lib.sh"
+LAB_OWNER=cilium-w03-kind
 record "$0" "$@"
 require_context
 

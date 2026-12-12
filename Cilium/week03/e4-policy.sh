@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 # LAB-03-E4 (쓰기): L3/L4 정책과 L7 정책에서 클라이언트에 보이는 것. 선행: e3
-source "$(dirname "$0")/../common/kind/lib.sh"
+source "$(dirname "$0")/../common/lib.sh"
 record "$0" "$@"
+LAB_OWNER=cilium-w03
 require_context
+step() { printf '\n== %s\n' "$*"; }
 M="$(cd "$(dirname "$0")" && pwd)/manifests"
 
 # $1 파드, $2 URL. 상태 코드와 curl 종료 코드를 함께 낸다
 probe() {
   local code rc=0
-  code="$(kubectl exec "$1" -- curl --max-time 3 -s -o /dev/null -w '%{http_code}' "$2")" || rc=$?
+  code="$(lab_kube -n default exec "$1" -- curl --max-time 3 -s -o /dev/null -w '%{http_code}' "$2")" || rc=$?
   echo "$1 $2 -> code=$code exit=$rc"
 }
 
 step "정책 전"
-if [[ -n "$(kubectl -n default get cnp policy --ignore-not-found -o name)" ]]; then
+if [[ -n "$(lab_kube -n default get cnp policy --ignore-not-found -o name)" ]]; then
   owned_require -n default cnp policy || die "기존 policy 때문에 정책 전 대조군을 만들 수 없다"
   owned_delete -n default cnp policy
 fi
 owned_apply -n default -f "$M/unauthorized-client.yaml"
-kubectl -n default wait --for=condition=Ready pod/unauthorized-client --timeout=180s
+lab_kube -n default wait --for=condition=Ready pod/unauthorized-client --timeout=180s
 probe unauthorized-client http://nginx-service
 probe netshoot-client http://nginx-service
 # [예상 - 미검증] 둘 다 200

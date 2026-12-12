@@ -1,5 +1,9 @@
 # Apple Silicon Mac의 단일 노드 기본 실습 VM. 생성 방법은 common/README.md.
 minimumLimaVersion: 2.0.0
+# false 로 만들면 k3s 와 도구까지만 설치한다(설치 전 상태 관찰용).
+# limactl start ... --param installCilium=false
+param:
+  installCilium: "true"
 vmType: vz
 arch: aarch64
 cpus: 4
@@ -88,14 +92,14 @@ provision:
 
     export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
     timeout 120s bash -c 'until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 3; done'
+    [[ "$PARAM_installCilium" == true ]] || exit 0
     release="$(helm list --all --filter '^cilium$' --namespace kube-system -o json |
       jq -er 'if length == 0 then "absent" else .[0] | "\(.status):\(.revision)" end')"
     install_cilium() {
       timeout 60s bash -c 'until test -r /mnt/study-labs/Cilium/vm/cilium-lab-values.yaml; do sleep 2; done'
       mkdir -p "$state"
       touch "$state/cilium-installing"
-      helm install cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
-        --namespace kube-system -f /mnt/study-labs/Cilium/vm/cilium-lab-values.yaml
+      bash /mnt/study-labs/Cilium/common/install-cilium.sh
     }
     case "$release" in
       absent) install_cilium ;;
@@ -111,15 +115,19 @@ provision:
     mkdir -p "$state"
     touch "$state/complete"
 probes:
-- description: "k3s API와 Cilium 설치 확인"
+- description: "k3s API와 도구, Cilium 설치 확인"
   script: |
     #!/bin/bash
     set -euo pipefail
     export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-    timeout 600s bash -c 'until command -v cilium >/dev/null && cilium status --wait --wait-duration 45s >/dev/null 2>&1; do sleep 5; done'
+    if [[ "{{.Param.installCilium}}" == true ]]; then
+      timeout 600s bash -c 'until command -v cilium >/dev/null && cilium status --wait --wait-duration 45s >/dev/null 2>&1; do sleep 5; done'
+    else
+      timeout 600s bash -c 'until command -v hubble >/dev/null && kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 5; done'
+    fi
   hint: |
     VM 안의 /var/log/cloud-init-output.log 와 sudo journalctl -u k3s 를 확인한다.
 message: |
   limactl shell cilium-lab
   cd /mnt/study-labs/Cilium
-  bash common/doctor.sh
+  bash common/doctor.sh   # installCilium=false 로 만들었으면 week03/README.md 순서를 따른다

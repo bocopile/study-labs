@@ -9,7 +9,7 @@
 
 ## 블로그 파일럿
 
-[실습 대응표](LABS.md)에서 2·4·5·12주차의 실행 파일과 선행 조건을 확인한다. 실행 순서는 각 주차 README에 있다.
+[실습 대응표](LABS.md)에서 2·3·4·5·12주차의 실행 파일과 선행 조건을 확인한다. 실행 순서는 각 주차 README에 있다.
 
 ## 책 확장 시연
 
@@ -22,8 +22,8 @@ limactl shell cilium-book
 cd "/Users/<호스트 사용자>/IdeaProjects/study-labs/Cilium"
 
 # VM 안에서 단일 kind 클러스터 예시
-common/kind/up.sh week03
-week03/e1-status.sh
+common/kind/up.sh week03/extra
+week03/extra/e1-status.sh
 ```
 
 책 VM은 8 CPU, 24GiB, 100GiB를 쓴다. 주차별 선행 조건은 각 README와 스크립트 헤더를 따른다. kind 삭제는 `common/kind/up.sh`의 로컬 생성 기록과 현재 노드 ID가 일치할 때만 진행한다. 설정을 변경하는 실습은 같은 클러스터에서 한 번에 하나씩 실행한다. 13주차 정리에서는 인증서 컨트롤러가 생성한 Secret의 수명은 컨트롤러에 맡긴다. 설치 후 남은 책 시연용 CRD는 소유한 책 클러스터를 내릴 때 정리된다.

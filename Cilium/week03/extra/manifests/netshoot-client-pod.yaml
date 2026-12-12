@@ -1,0 +1,14 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter03/netshoot-client-pod.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: netshoot-client
+  labels:
+    app.kubernetes.io/name: netshoot-client
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kind-worker
+  containers:
+    - name: netshoot
+      image: nicolaka/netshoot
+      command: ["sleep", "infinity"]

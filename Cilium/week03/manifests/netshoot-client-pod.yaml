@@ -6,8 +6,6 @@ metadata:
   labels:
     app.kubernetes.io/name: netshoot-client
 spec:
-  nodeSelector:
-    kubernetes.io/hostname: kind-worker
   containers:
     - name: netshoot
       image: nicolaka/netshoot
