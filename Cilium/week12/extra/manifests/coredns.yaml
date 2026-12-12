@@ -1,0 +1,32 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter12/coredns.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: coredns
+  namespace: kube-system
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s-app: kube-dns
+  ingress:
+    - toPorts:
+        - ports:
+          - port: "53"
+            protocol: ANY
+      fromEntities:
+        - cluster
+  egress:
+    - toPorts:
+        - ports:
+          - port: "6443"
+            protocol: TCP
+      toEntities:
+        - kube-apiserver
+    - toPorts:
+        - ports:
+          - port: "53"
+            protocol: ANY
+      toEntities:
+        - world
+
+

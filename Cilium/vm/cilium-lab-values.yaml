@@ -1,0 +1,17 @@
+# 단일 노드 k3s 기본 환경. Cilium agent는 호스트의 k3s API에 직접 연결한다.
+kubeProxyReplacement: true
+k8sServiceHost: "127.0.0.1"
+k8sServicePort: 6443
+routingMode: tunnel
+tunnelProtocol: vxlan
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList: ["10.42.0.0/16"]
+    clusterPoolIPv4MaskSize: 24
+operator:
+  replicas: 1
+hubble:
+  enabled: true
+  relay:
+    enabled: false

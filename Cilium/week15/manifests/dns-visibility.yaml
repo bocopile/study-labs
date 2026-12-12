@@ -1,0 +1,21 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter15/dns-visibility.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 수정: namespace 를 블로그 LAB 의 것으로 바꿨다
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: "dns-visibility"
+  namespace: hubble-l7
+spec:
+  endpointSelector: {}
+  egress:
+  - toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP
+      rules:
+        dns:
+        - matchPattern: "*"
+  - toEntities:
+    - world

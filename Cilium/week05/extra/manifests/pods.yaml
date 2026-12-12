@@ -1,0 +1,27 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter05/intra-node-example.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 점: 이미지 digest 고정, 실습 라벨, sleep infinity
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-a
+  labels:
+    lab: cilium-w05
+spec:
+  nodeName: kind-worker
+  containers:
+    - name: netshoot
+      image: nicolaka/netshoot:v0.14@sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2
+      command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-b
+  labels:
+    lab: cilium-w05
+spec:
+  nodeName: kind-worker
+  containers:
+    - name: netshoot
+      image: nicolaka/netshoot:v0.14@sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2
+      command: ["sleep", "infinity"]

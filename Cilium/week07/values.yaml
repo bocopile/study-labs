@@ -1,0 +1,13 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter07/{ingress,gateway}/*-values.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# Ingress, L2 광고, Gateway API 는 블로그 순서대로 E1, E5 에서 켠다
+cluster:
+  name: kind-kind
+kubeProxyReplacement: true
+k8sServiceHost: kind-control-plane
+k8sServicePort: 6443
+devices:
+  - eth0
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1

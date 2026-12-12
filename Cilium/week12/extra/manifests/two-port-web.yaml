@@ -1,0 +1,29 @@
+# 블로그 LAB-12-E1 의 매니페스트. 노드를 고정한 것만 다르다(클라이언트와 서버가 다른 노드)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: webserver
+  labels:
+    app.kubernetes.io/name: webserver
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kind-worker
+  containers:
+    - name: web-8080
+      image: busybox:1.36
+      command: ["sh", "-c", "mkdir -p /www && echo body-8080 > /www/index.html && exec httpd -f -p 8080 -h /www"]
+    - name: web-9113
+      image: busybox:1.36
+      command: ["sh", "-c", "mkdir -p /www && echo body-9113 > /www/index.html && exec httpd -f -p 9113 -h /www"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kind-worker2
+  containers:
+    - name: netshoot
+      image: nicolaka/netshoot:v0.14
+      command: ["sleep", "infinity"]

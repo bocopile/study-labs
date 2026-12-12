@@ -1,0 +1,9 @@
+# 출처: 같은 저장소 chapter03/helm-values.yaml @ a18436f (MIT)
+cluster:
+  name: kind-kind
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1
+routingMode: tunnel
+tunnelProtocol: vxlan

@@ -1,0 +1,20 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter08/std/cilium-std-values.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: netkit 은 기존 파드를 둔 채 바꿀 수 없어(1.20.5 tuning 문서) 새 클러스터용 값을 따로 둔다
+autoDirectNodeRoutes: true
+cluster:
+  name: kind-kind
+ipam:
+  mode: kubernetes
+ipv4NativeRoutingCIDR: 10.0.0.0/8
+k8sServiceHost: kind-control-plane
+k8sServicePort: 6443
+kubeProxyReplacement: true
+loadBalancer:
+  serviceTopology: true
+operator:
+  replicas: 1
+routingMode: native
+
+bpf:
+  masquerade: true
+  datapathMode: netkit

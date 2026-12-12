@@ -1,0 +1,21 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter11/egress-gateway/egress-gw-policy-hr.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 변경: 목적지를 echo 서버 /32 로 좁히고(블로그) podSelector 를 더했다. __SERVER_IP__, __EGRESS_IP__ 는 e6 이 채운다
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: hr-egress
+spec:
+  destinationCIDRs:
+    - "__SERVER_IP__/32"
+  selectors:
+    - namespaceSelector:
+        matchLabels:
+          name: hr
+      podSelector:
+        matchLabels:
+          app: hr-client
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        egress-gw: "hr"
+    egressIP: "__EGRESS_IP__"

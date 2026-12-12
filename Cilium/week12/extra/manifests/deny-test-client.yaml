@@ -1,0 +1,13 @@
+# 책 p265~266(deny 가 allow 보다 우선)을 보이려고 만든 것. 책 저장소에는 없다
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: deny-test
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: webserver
+  ingressDeny:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: test

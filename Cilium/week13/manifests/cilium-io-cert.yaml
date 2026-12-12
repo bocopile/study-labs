@@ -1,0 +1,18 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter13/tls/cilium-io-cert.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cilium-io
+  namespace: cilium-secrets
+spec:
+  commonName: cilium.io
+  secretName: cilium-io-cert
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: internal-ca
+    kind: ClusterIssuer
+    group: cert-manager.io
+

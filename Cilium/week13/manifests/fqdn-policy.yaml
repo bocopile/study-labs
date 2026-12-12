@@ -1,0 +1,30 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter13/fqdn-policy.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fqdn-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: test
+  egress:
+    - toFQDNs:
+        - matchName: "cilium.io"
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s-app: kube-dns
+            io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+

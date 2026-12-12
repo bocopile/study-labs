@@ -1,0 +1,17 @@
+! 출처: github.com/isovalent/cilium-up-and-running chapter10/l3/frr/frr.conf.template @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+! 바꾼 것: router-id 를 FRR 컨테이너 주소로
+frr defaults traditional
+hostname frr
+log syslog
+service integrated-vtysh-config
+
+router bgp 64512
+  bgp router-id FRR_IP
+  neighbor NEIGHBOR1 remote-as 64512
+  neighbor NEIGHBOR2 remote-as 64512
+  !
+  address-family ipv4 unicast
+    neighbor NEIGHBOR1 activate
+    neighbor NEIGHBOR2 activate
+  exit-address-family
+

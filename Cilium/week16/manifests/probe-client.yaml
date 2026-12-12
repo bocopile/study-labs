@@ -1,0 +1,12 @@
+# 템플릿. __NAME__ 과 __IP__(Service ClusterIP)를 e3 이 채운다. 0.2초 간격의 새 연결을 "uptime초 상태코드"로 남긴다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: __NAME__
+  labels: {probe: "true"}
+spec:
+  nodeSelector: {kubernetes.io/hostname: kind-worker}
+  containers:
+    - name: probe
+      image: nicolaka/netshoot:v0.14
+      command: ["sh", "-c", "while true; do read t _ </proc/uptime; c=$(curl -s -m 1 -o /dev/null -w '%{http_code}' http://__IP__); echo \"$t $c\"; sleep 0.2; done"]

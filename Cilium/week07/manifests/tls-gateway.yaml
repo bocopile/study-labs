@@ -1,0 +1,32 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter07/gateway/{tls-gateway,https-route}.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: HTTPRoute apiVersion v1. Secret demo-cert 는 e7 이 실행 때 만든다
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: tls-gateway
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: https-1
+      protocol: HTTPS
+      port: 443
+      hostname: "bookinfo.cilium.rocks"
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: demo-cert
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: https-app-route-1
+spec:
+  parentRefs:
+    - name: tls-gateway
+  hostnames:
+    - "bookinfo.cilium.rocks"
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /details}
+      backendRefs:
+        - {name: details, port: 9080}

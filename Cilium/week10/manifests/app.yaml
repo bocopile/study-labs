@@ -1,0 +1,20 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter10/l2/app.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: 이미지 digest 고정, 라벨. Service 는 L2 와 BGP 가 따로
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpd
+  labels: {lab: cilium-w10}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: httpd}
+  template:
+    metadata:
+      labels: {app: httpd}
+    spec:
+      containers:
+        - name: httpd
+          image: httpd:2.4@sha256:4824ff345b79cc64bcbde06c90f01437cd1bf3bb017d50b407080c873a3a95a5
+          ports:
+            - containerPort: 80

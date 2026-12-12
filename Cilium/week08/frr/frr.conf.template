@@ -1,0 +1,16 @@
+! 출처: github.com/isovalent/cilium-up-and-running chapter08/maglev/setup-maglev.sh 가 만드는 frr.conf @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+router bgp 64512
+ bgp router-id FRR_IP
+ neighbor NEIGHBOR1 remote-as 64513
+ neighbor NEIGHBOR2 remote-as 64513
+ address-family ipv4 unicast
+  neighbor NEIGHBOR1 activate
+  neighbor NEIGHBOR1 route-map ACCEPT-IN in
+  neighbor NEIGHBOR1 route-map DENY-OUT out
+  neighbor NEIGHBOR2 activate
+  neighbor NEIGHBOR2 route-map ACCEPT-IN in
+  neighbor NEIGHBOR2 route-map DENY-OUT out
+ exit-address-family
+!
+route-map ACCEPT-IN permit 10
+route-map DENY-OUT deny 10

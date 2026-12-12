@@ -1,0 +1,63 @@
+# 업그레이드, 롤백, 에이전트 재시작 중 요청을 받는 서버. web 은 클라이언트와 같은 노드(블로그 LAB-16-E3), web-x 와 web-l7 은 다른 노드
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: kind-worker}
+      containers: [{name: nginx, image: "nginx:1.29.1"}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-x}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-x}}
+  template:
+    metadata: {labels: {app: web-x}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: kind-worker2}
+      containers: [{name: nginx, image: "nginx:1.29.1"}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-l7}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-l7}}
+  template:
+    metadata: {labels: {app: web-l7}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: kind-worker2}
+      containers: [{name: nginx, image: "nginx:1.29.1"}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec: {selector: {app: web}, ports: [{port: 80}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-x}
+spec: {selector: {app: web-x}, ports: [{port: 80}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-l7}
+spec: {selector: {app: web-l7}, ports: [{port: 80}]}
+---
+# L7 경로(Envoy 를 지난다)를 따로 재려는 정책
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: web-l7}
+spec:
+  endpointSelector: {matchLabels: {app: web-l7}}
+  ingress:
+    - toPorts:
+        - ports: [{port: "80", protocol: TCP}]
+          rules:
+            http: [{method: GET}]

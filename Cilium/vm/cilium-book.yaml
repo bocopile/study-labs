@@ -1,0 +1,83 @@
+# Cilium: Up & Running 실습용 Lima VM (Docker + kind)
+#   limactl create --name=cilium-book Cilium/vm/cilium-book.yaml && limactl start cilium-book
+#   limactl shell cilium-book
+# 상태: limactl validate 만 했다. VM 생성은 NOT RUN.
+minimumLimaVersion: 2.0.0
+vmType: vz
+cpus: 8
+memory: "24GiB"
+disk: "100GiB"
+# amd64 전용 예제 이미지(microservices-demo, netperf, egressgw-whatismyip)를 돌리기 위한 설정. 미검증.
+vmOpts:
+  vz:
+    rosetta:
+      enabled: true
+      binfmt: true
+containerd:
+  system: false
+  user: false
+mounts:
+- location: "~/IdeaProjects/study-labs"
+  writable: true
+images:
+- location: "https://cloud-images.ubuntu.com/releases/resolute/release-20260627/ubuntu-26.04-server-cloudimg-arm64.img"
+  arch: "aarch64"
+  digest: "sha256:3d8db37fa9a8a0c8676dfc0ee3eb41fd0049d66cb055a792bddc8f4123443ae1"
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates curl docker.io docker-buildx jq tcpdump util-linux
+    systemctl enable --now docker
+    # kind 노드를 여러 개 띄울 때의 inotify 한도
+    cat > /etc/sysctl.d/99-kind.conf <<'SYSCTL'
+    fs.inotify.max_user_watches = 524288
+    fs.inotify.max_user_instances = 512
+    SYSCTL
+    sysctl --system
+
+    # 버전은 common/kind/env.sh 와 같아야 한다
+    KIND=v0.30.0; KUBECTL=v1.33.4; HELM=v3.19.0; CLI=v0.20.3; HUBBLE=v1.20.5
+    cd "$(mktemp -d)"
+    get() { curl -fsSL -O "$1"; }
+    if ! command -v kind >/dev/null; then
+      get https://github.com/kubernetes-sigs/kind/releases/download/$KIND/kind-linux-arm64
+      get https://github.com/kubernetes-sigs/kind/releases/download/$KIND/kind-linux-arm64.sha256sum
+      sha256sum --check kind-linux-arm64.sha256sum
+      install -m 755 kind-linux-arm64 /usr/local/bin/kind
+    fi
+    if ! command -v kubectl >/dev/null; then
+      get https://dl.k8s.io/release/$KUBECTL/bin/linux/arm64/kubectl
+      get https://dl.k8s.io/release/$KUBECTL/bin/linux/arm64/kubectl.sha256
+      echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+      install -m 755 kubectl /usr/local/bin/kubectl
+    fi
+    if ! command -v helm >/dev/null; then
+      get https://get.helm.sh/helm-$HELM-linux-arm64.tar.gz
+      get https://get.helm.sh/helm-$HELM-linux-arm64.tar.gz.sha256sum
+      sha256sum --check helm-$HELM-linux-arm64.tar.gz.sha256sum
+      tar xzf helm-$HELM-linux-arm64.tar.gz
+      install -m 755 linux-arm64/helm /usr/local/bin/helm
+    fi
+    for pair in "cilium-cli $CLI cilium" "hubble $HUBBLE hubble"; do
+      set -- $pair
+      command -v $3 >/dev/null && continue
+      get https://github.com/cilium/$1/releases/download/$2/$3-linux-arm64.tar.gz
+      get https://github.com/cilium/$1/releases/download/$2/$3-linux-arm64.tar.gz.sha256sum
+      sha256sum --check $3-linux-arm64.tar.gz.sha256sum
+      tar xzvfC $3-linux-arm64.tar.gz /usr/local/bin
+    done
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    usermod -aG docker "{{.User}}"
+probes:
+- description: "docker 와 kind 준비 확인"
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    timeout 600s bash -c "until command -v kind >/dev/null && command -v hubble >/dev/null && sudo docker info >/dev/null 2>&1; do sleep 5; done"

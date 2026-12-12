@@ -1,0 +1,15 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter07/ingress/l2policy.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: 이름과 라벨
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: lab-l2
+  labels: {lab: cilium-w07}
+spec:
+  loadBalancerIPs: true
+  interfaces:
+    - eth0
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist

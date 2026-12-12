@@ -1,0 +1,17 @@
+# 블로그 lab VM 기록(Tunnel vxlan, iptables masquerade, KPR True, cluster-pool 10.42.0.0/16)을 옮긴 값. 책 저장소에 대응 파일은 없다
+cluster:
+  name: kind-kind
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList:
+      - 10.42.0.0/16
+operator:
+  replicas: 1
+routingMode: tunnel
+tunnelProtocol: vxlan
+kubeProxyReplacement: true
+k8sServiceHost: kind-control-plane
+k8sServicePort: 6443
+bpf:
+  masquerade: false

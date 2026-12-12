@@ -1,0 +1,18 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter12/kube-api-deny.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: kube-api-deny
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+          - kube-system
+  enableDefaultDeny:
+    egress: false
+  egressDeny:
+    - toEntities:
+        - kube-apiserver
+

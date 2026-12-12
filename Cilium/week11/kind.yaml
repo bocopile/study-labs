@@ -1,0 +1,35 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter11/egress-gateway/kind-egress.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 변경: 워커의 kubeadm 패치를 JoinConfiguration 으로 바꿨다(워커는 kubeadm join 을 쓴다). kube-proxy 를 뺐다.
+# 5노드: control-plane, 일반 워커 2(kind-worker, kind-worker2), egress 워커 2(kind-worker3, kind-worker4)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.33.4@sha256:25a6018e48dfcaee478f4a59af81157a437f15e6e140bf103f85a2e7cd0cbbf2
+  - role: worker
+    image: kindest/node:v1.33.4@sha256:25a6018e48dfcaee478f4a59af81157a437f15e6e140bf103f85a2e7cd0cbbf2
+  - role: worker
+    image: kindest/node:v1.33.4@sha256:25a6018e48dfcaee478f4a59af81157a437f15e6e140bf103f85a2e7cd0cbbf2
+  - role: worker
+    image: kindest/node:v1.33.4@sha256:25a6018e48dfcaee478f4a59af81157a437f15e6e140bf103f85a2e7cd0cbbf2
+    labels:
+      egress-node: "true"
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            register-with-taints: "egress-gw=true:NoSchedule"
+  - role: worker
+    image: kindest/node:v1.33.4@sha256:25a6018e48dfcaee478f4a59af81157a437f15e6e140bf103f85a2e7cd0cbbf2
+    labels:
+      egress-node: "true"
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            register-with-taints: "egress-gw=true:NoSchedule"

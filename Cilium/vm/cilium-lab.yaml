@@ -1,0 +1,125 @@
+# Apple Silicon Mac의 단일 노드 기본 실습 VM. 생성 방법은 common/README.md.
+minimumLimaVersion: 2.0.0
+vmType: vz
+arch: aarch64
+cpus: 4
+memory: "8GiB"
+disk: "40GiB"
+mounts:
+- location: "~/IdeaProjects/study-labs"
+  mountPoint: "/mnt/study-labs"
+  writable: false
+containerd:
+  system: false
+  user: false
+images:
+- location: "https://cloud-images.ubuntu.com/releases/resolute/release-20260627/ubuntu-26.04-server-cloudimg-arm64.img"
+  arch: aarch64
+  digest: "sha256:3d8db37fa9a8a0c8676dfc0ee3eb41fd0049d66cb055a792bddc8f4123443ae1"
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -euo pipefail
+    state=/var/lib/cilium-lab-bootstrap
+    [[ ! -f "$state/complete" ]] || exit 0
+
+    export DEBIAN_FRONTEND=noninteractive
+    packages=(ca-certificates curl jq bpftool tcpdump iperf3 conntrack dnsutils util-linux)
+    for package in "${packages[@]}"; do
+      if [[ "$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null)" != 'install ok installed' ]]; then
+        apt-get update
+        apt-get install -y --no-install-recommends "${packages[@]}"
+        break
+      fi
+    done
+
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    cd "$work"
+    get() { curl -fsSL -o "$2" "$1"; }
+
+    # 바이너리만 복사된 실패도 재개하려면 서비스 활성화와 kubectl 링크까지 확인한다.
+    if ! command -v k3s >/dev/null || ! command -v kubectl >/dev/null ||
+       { [[ ! -s /etc/rancher/k3s/k3s.yaml ]] && ! systemctl is-enabled --quiet k3s.service; }; then
+      # 0주차 dig 시그널 거부 대응. 일회용 단일 노드 VM에만 적용한다.
+      mkdir -p /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d
+      cat > /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/10-disable-apparmor.toml <<'TOML'
+    [plugins.'io.containerd.cri.v1.runtime']
+      disable_apparmor = true
+    TOML
+
+      k3s_version='v1.36.7+k3s1'
+      k3s_tag="${k3s_version/+/%2B}"
+      get "https://github.com/k3s-io/k3s/releases/download/$k3s_tag/k3s-arm64" k3s-arm64
+      get "https://raw.githubusercontent.com/k3s-io/k3s/$k3s_tag/install.sh" install.sh
+      sha256sum --check <<'SUMS'
+    07c1f431b6fb6a809092a530fe3050215592b6a853f1918b8273dcfc9406b21b  k3s-arm64
+    46177d4c99440b4c0311b67233823a8e8a2fc09693f6c89af1a7161e152fbfad  install.sh
+    SUMS
+      install -m 0755 k3s-arm64 /usr/local/bin/k3s
+      INSTALL_K3S_VERSION="$k3s_version" INSTALL_K3S_SKIP_DOWNLOAD=true INSTALL_K3S_SYMLINK=force \
+        sh ./install.sh server --write-kubeconfig-mode 644 --flannel-backend=none \
+        --disable-network-policy --disable-kube-proxy --disable=traefik --disable=servicelb
+    fi
+
+    if ! command -v helm >/dev/null; then
+      helm_archive=helm-v3.19.0-linux-arm64.tar.gz
+      get "https://get.helm.sh/$helm_archive" "$helm_archive"
+      printf '%s  %s\n' 440cf7add0aee27ebc93fada965523c1dc2e0ab340d4348da2215737fc0d76ad "$helm_archive" | sha256sum --check
+      tar -xzf "$helm_archive"
+      install -m 0755 linux-arm64/helm /usr/local/bin/helm
+    fi
+
+    install_cli() {
+      local artifact="$3-linux-arm64.tar.gz"
+      local url="https://github.com/cilium/$1/releases/download/$2/$artifact"
+      get "$url" "$artifact"
+      printf '%s  %s\n' "$4" "$artifact" | sha256sum --check
+      tar -xzf "$artifact" "$3"
+      install -m 0755 "$3" "/usr/local/bin/$3"
+    }
+    if ! command -v cilium >/dev/null; then
+      install_cli cilium-cli v0.20.3 cilium fa1bd66b407ec205e88746fc0b17590a247f255bf71bb9dfb0008b14d158f68d
+    fi
+    if ! command -v hubble >/dev/null; then
+      install_cli hubble v1.20.5 hubble 6fbc624ae32749d2e9f7021ffbc2c1ea3fb08c308c26f64e901e044285c03bf4
+    fi
+
+    export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+    timeout 120s bash -c 'until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 3; done'
+    release="$(helm list --all --filter '^cilium$' --namespace kube-system -o json |
+      jq -er 'if length == 0 then "absent" else .[0] | "\(.status):\(.revision)" end')"
+    install_cilium() {
+      timeout 60s bash -c 'until test -r /mnt/study-labs/Cilium/vm/cilium-lab-values.yaml; do sleep 2; done'
+      mkdir -p "$state"
+      touch "$state/cilium-installing"
+      helm install cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
+        --namespace kube-system -f /mnt/study-labs/Cilium/vm/cilium-lab-values.yaml
+    }
+    case "$release" in
+      absent) install_cilium ;;
+      pending-install:1|failed:1|uninstalling:1)
+        # 초기 설치에서 기록한 릴리스만 지워 다음 시도를 시작한다.
+        [[ -f "$state/cilium-installing" ]] ||
+          { echo "기존 Cilium 초기 릴리스를 확인한다: $release" >&2; exit 1; }
+        helm uninstall cilium --namespace kube-system --wait --timeout 5m
+        install_cilium
+        ;;
+    esac
+    cilium status --wait
+    mkdir -p "$state"
+    touch "$state/complete"
+probes:
+- description: "k3s API와 Cilium 설치 확인"
+  script: |
+    #!/bin/bash
+    set -euo pipefail
+    export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+    timeout 600s bash -c 'until command -v cilium >/dev/null && cilium status --wait --wait-duration 45s >/dev/null 2>&1; do sleep 5; done'
+  hint: |
+    VM 안의 /var/log/cloud-init-output.log 와 sudo journalctl -u k3s 를 확인한다.
+message: |
+  limactl shell cilium-lab
+  cd /mnt/study-labs/Cilium
+  bash common/doctor.sh

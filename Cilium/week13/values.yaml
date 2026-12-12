@@ -1,0 +1,13 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter03/helm-values.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+cluster:
+  name: kind-kind
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1
+routingMode: tunnel
+tunnelProtocol: vxlan
+# LAB-13-E7 TLS 인터셉션(책 chapter13/tls/cilium.yaml 에서 이 값만 가져왔다): 인증서를 cilium-secrets 에 직접 만든다
+tls:
+  secretSync:
+    enabled: false

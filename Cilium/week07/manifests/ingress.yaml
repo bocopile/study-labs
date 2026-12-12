@@ -1,0 +1,17 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter07/ingress/basic-ingress.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: namespace 를 지우고 스크립트가 -n w7 로 적용한다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: basic-ingress
+spec:
+  ingressClassName: cilium
+  rules:
+    - http:
+        paths:
+          - path: /details
+            pathType: Prefix
+            backend: {service: {name: details, port: {number: 9080}}}
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: productpage, port: {number: 9080}}}

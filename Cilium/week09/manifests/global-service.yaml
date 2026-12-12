@@ -1,0 +1,54 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter09/global-service.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 변경: 이미지 태그와 digest 를 고정했다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nginx
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nginx
+    spec:
+      initContainers:
+        - name: write-html
+          image: alpine:3.22.1@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          command: ["sh", "-c"]
+          args:
+            - echo "<html><body><p>Hello from ${NODE_NAME}</p></body></html>" > /usr/share/nginx/html/index.html
+          volumeMounts:
+            - mountPath: /usr/share/nginx/html
+              name: http
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.29.1@sha256:593a17dc61d117d1bfb208246903265abe0047c5bd4508b6e790895924b24c31
+          volumeMounts:
+            - mountPath: /usr/share/nginx/html
+              name: http
+              readOnly: true
+      volumes:
+        - name: http
+          emptyDir:
+            sizeLimit: 100Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+  annotations:
+    service.cilium.io/global: "true"
+spec:
+  selector:
+    app.kubernetes.io/name: nginx
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP

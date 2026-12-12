@@ -1,0 +1,11 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter10/{l2,l3}/cilium-*-values.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: L2 광고는 E2, BGP 는 E7 에서 켠다
+cluster:
+  name: kind-kind
+kubeProxyReplacement: true
+k8sServiceHost: kind-control-plane
+k8sServicePort: 6443
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1

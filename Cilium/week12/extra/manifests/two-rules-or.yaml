@@ -1,0 +1,17 @@
+# 책 p256 의 둘째 조각(toPorts 앞에 '-' 가 있어 규칙이 둘). webserver-8080-from-endpoints.yaml 과 '-' 하나가 다르다
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: webserver
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: webserver
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: test
+    - toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

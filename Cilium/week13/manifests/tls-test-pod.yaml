@@ -1,0 +1,26 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter13/tls/test-pod.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 수정: 이미지 태그 고정
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app.kubernetes.io/name: test
+  name: test
+spec:
+  containers:
+    - name: netshoot
+      image: nicolaka/netshoot:v0.14
+      args:
+        - sleep
+        - infinity
+      volumeMounts:
+        - name: ca-certs
+          mountPath: /etc/ssl/certs/
+  volumes:
+    - name: ca-certs
+      configMap:
+        name: internal-ca-bundle
+        items:
+          - key: ca.crt
+            path: ca-certificates.crt
+

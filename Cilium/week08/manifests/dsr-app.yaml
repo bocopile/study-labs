@@ -1,0 +1,32 @@
+# 출처: github.com/isovalent/cilium-up-and-running chapter08/dsr/{dsr-deployment,dsr-service}.yaml @ a18436f (MIT, Copyright (c) 2025 Cisco Systems, Inc.)
+# 바꾼 것: amd64 전용 egressgw-whatismyip 대신 traefik/whoami(RemoteAddr 를 돌려준다), 백엔드 1개를 kind-worker 에 고정
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whatsmyip
+  labels: {lab: cilium-w08}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: whatsmyip}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: whatsmyip}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: kind-worker}
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.11.0@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: whatsmyip-nodeport
+  labels: {lab: cilium-w08}
+spec:
+  type: NodePort
+  selector: {app.kubernetes.io/name: whatsmyip}
+  ports:
+    - {port: 80, targetPort: 80, protocol: TCP, nodePort: 30080}

@@ -1,0 +1,17 @@
+# 출처: github.com/cilium/cilium examples/kubernetes-local-redirect @ v1.20.5 (Apache-2.0) lrp-svcmatcher.yaml
+apiVersion: cilium.io/v2
+kind: CiliumLocalRedirectPolicy
+metadata:
+  name: lrp-svc
+spec:
+  redirectFrontend:
+    serviceMatcher:
+      serviceName: my-service
+      namespace: default
+  redirectBackend:
+    localEndpointSelector:
+      matchLabels:
+        app: proxy
+    toPorts:
+      - port: "80"
+        protocol: TCP
