@@ -18,5 +18,3 @@ kubectl exec pod-a -- ping -c 3 "$(pod_ip pod-b)"
 wait "$mon" || true   # timeout 이 끝내므로 종료 코드 124 가 정상
 ids="$(kubectl get ciliumendpoint pod-a pod-b -o jsonpath='{.items[0].status.id}|{.items[1].status.id}')"
 grep -E "endpoint ($ids)([^0-9]|$)" "$tmp/mon" || { echo "(해당 endpoint 줄 없음. 원본 앞부분)"; head -n 40 "$tmp/mon"; }
-# [예상 - 미검증] '<- endpoint <pod-a ID>' 와 '-> endpoint <pod-b ID>' 줄(from-endpoint, to-endpoint). 근거: datapath_trace.go traceSummary, bpf_lxc.c.
-# 틀리면: monitor-aggregation(기본 medium) 때문에 일부 줄이 안 나올 수 있다

@@ -21,7 +21,6 @@ kubectl -n cilium-secrets wait --for=condition=Ready certificate/cilium-io --tim
 kubectl wait --for=condition=Synced bundle/public-ca-bundle bundle/internal-ca-bundle --timeout=120s
 # 값은 evidence 에 남기지 않고 키 이름만 본다
 kubectl -n cilium-secrets get secret public-ca-bundle cilium-io-cert -o json | jq -r '.items[] | .metadata.name + ": " + (.data | keys | join(", "))'
-# [예상 - 미검증] public-ca-bundle 에 ca.crt, cilium-io-cert 에 tls.crt, tls.key, ca.crt. 틀리면: trust-manager 로그
 
 step "내부 CA 만 믿는 test 파드"
 ensure_ns "$NS_BOOK"
@@ -36,11 +35,9 @@ kubectl -n "$NS_BOOK" wait --for=condition=Valid cnp/client --timeout=60s
 expect_code 403 "GET https://cilium.io/ (경로 불일치, 인증서 오류 없이)" "$NS_BOOK" tls-test https://cilium.io/
 expect_code '200|301|302|308' "GET https://cilium.io/blog/" "$NS_BOOK" tls-test https://cilium.io/blog/
 kubectl -n "$NS_BOOK" exec tls-test -- sh -c 'curl -sv -o /dev/null -m5 https://cilium.io/blog/ 2>&1 | grep -i "issuer:"'
-# [예상 - 미검증] 403, 200 계열, issuer 가 internal-ca(프록시가 낸 인증서). 책 p290. 틀리면: cilium-envoy 로그, secret 키 이름
 rc=0; kubectl -n "$NS_BOOK" exec tls-test -- curl -sS -m5 -o /dev/null https://example.com || rc=$?
 echo "https://example.com curl 종료 코드=$rc (기대 60: 인증서 이름 불일치)"
 [[ $rc -eq 60 ]] || TABLE_FAIL=$((TABLE_FAIL + 1))
 expect_code 403 "-k https://example.com (Envoy 거부)" "$NS_BOOK" tls-test -k https://example.com
-# [예상 - 미검증] 60, 그다음 403 'Access denied'(책 p290). 틀리면: 그대로 적는다
 owned_delete -n "$NS_BOOK" cnp client
 verdict

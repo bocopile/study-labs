@@ -20,5 +20,4 @@ kubectl exec netshoot-client -- curl --max-time 3 -s -o /dev/null http://nginx-s
 hubble observe -t policy-verdict --last 20
 hubble observe --from-pod default/netshoot-client --last 20
 hubble observe --verdict DROPPED --last 20
-# [예상 - 미검증] policy-verdict, to-proxy, http-request 줄. 파드가 다른 노드라 to-overlay 도 나올 수 있다(블로그의 단일 노드 예상과 다름)
 # 되돌리기: week03/extra/cleanup.sh

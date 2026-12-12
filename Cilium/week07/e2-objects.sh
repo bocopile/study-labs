@@ -13,5 +13,3 @@ kubectl get ccec -A
 kubectl -n "$NS" get cec -o jsonpath='{range .items[*]}{.metadata.name}{" owner="}{.metadata.ownerReferences[*].kind}{"\n"}{end}'
 kubectl -n "$NS" get endpointslices -l kubernetes.io/service-name=cilium-ingress-basic-ingress \
   -o jsonpath='{.items[*].endpoints[*].addresses}{" "}{.items[*].ports[*].port}{"\n"}'
-# [예상 - 미검증] Service, EndpointSlice 이름은 cilium-ingress-basic-ingress, CEC 는 cilium-ingress-w7-basic-ingress, owner 는 Ingress. 근거: dedicated_ingress.go. 틀리면: loadbalancerMode 가 shared 인지 본다
-# [예상 - 미검증] EndpointSlice 에 192.192.192.192 와 9999. 근거: dedicated_ingress.go 의 dummy 주석

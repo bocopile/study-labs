@@ -19,4 +19,3 @@ if [[ -n "$(lab_kube -n kube-system get deployment hubble-relay --ignore-not-fou
 fi
 
 lab_kube -n default get deployment,pod,service,cnp
-# [예상 - 미검증] 기본 kubernetes 서비스만 남는다

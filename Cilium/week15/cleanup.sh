@@ -6,4 +6,3 @@ require_context
 for ns in hubble-drop hubble-l7 webshop; do delete_ns "$ns"; done
 for key in redact metrics ui relay; do lab_restore_helm "$key"; done
 kubectl -n kube-system get deploy
-# [예상 - 미검증] Relay와 UI가 실습 이전 설정에 맞는다

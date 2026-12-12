@@ -41,12 +41,8 @@ step "연결 상태"
 first="${CLUSTERS%% *}"
 last="${CLUSTERS##* }"
 cilium --context "kind-$last" clustermesh status || echo "(exit=$?)"
-# [예상 - 미검증] 노드가 원격 클러스터에 연결되지 않았다고 나온다. 근거: 책 p184, 클러스터마다 CA 가 다르다.
-# 틀리면: 연결됐다면 클러스터가 CA 를 공유하는 것이다. cilium-ca Secret 의 지문을 비교한다
 
 step "kvstoremesh 에서 원격 연결 점검"
 kn "$last" exec deployment/clustermesh-apiserver -c kvstoremesh -- \
   clustermesh-apiserver kvstoremesh-dbg troubleshoot "$first" || echo "(exit=$?)"
-# [예상 - 미검증] TCP 는 성립하고 TLS 가 "x509: certificate signed by unknown authority" 로 실패한다.
-# 근거: 책 p184, 블로그 "메시가 안 붙으면" 절. 틀리면: TCP 부터 실패하면 NodePort 32379 와 노드 IP 를 본다
 # 다음: e4-ca-bundle.sh

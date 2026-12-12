@@ -8,4 +8,3 @@ kubectl -n kube-system get lease -o custom-columns=NAME:.metadata.name,HOLDER:.s
 kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg shell -- db/show l2-announce || true
 kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg map list | grep -i l2_responder || echo "l2_responder 맵 없음"
 kubectl -n kube-system get cm cilium-config -o yaml | grep -E 'l2-announcements|agent-liveness' || echo "l2 설정 키 없음"
-# [예상 - 미검증] No resources found, Lease 는 머리글만

@@ -19,4 +19,3 @@ cilium bgp routes advertised ipv4 unicast peer "$frr_ip"
 cilium bgp peers
 kubectl get ciliumbgpnodeconfig -o yaml | grep -i -A3 conditions | head -n 20 || true
 kubectl get events -A --sort-by=.lastTimestamp | tail -n 10
-# [예상 - 미검증] 없음. 문서와 책에 서술이 없다. 관찰값을 그대로 기록한다

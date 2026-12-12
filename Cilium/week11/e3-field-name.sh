@@ -11,5 +11,3 @@ if ! kubectl get crd ciliumegressgatewaypolicies.cilium.io >/dev/null 2>&1; then
 fi
 kubectl explain cegp.spec >/dev/null && echo explain-ok
 kubectl explain cegp.spec | grep -i cidr
-# [예상 - 미검증] explain-ok, excludedCIDRs 가 있고 excludeCIDRs 는 없다. 근거: cegp_types.go(v1.20.5).
-# 틀리면: 이 환경의 CRD 가 소스 읽기와 다르다

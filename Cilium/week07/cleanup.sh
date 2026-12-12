@@ -24,4 +24,3 @@ step "남은 것"
 kubectl get namespace "$NS" || true
 kubectl get ciliumloadbalancerippool,ciliuml2announcementpolicy
 kubectl -n cilium-secrets get secrets -l secretsync.cilium.io/owning-secret-namespace="$NS" || true
-# [예상 - 미검증] 전체 정리 뒤 w7 은 NotFound, lab-pool 과 lab-l2 는 없다. Helm 값과 CRD 는 되돌리지 않는다(처음 상태는 클러스터 재생성)

@@ -13,7 +13,6 @@ pf=$!; trap 'kill "$pf" 2>/dev/null || true' EXIT
 code=000
 for _ in $(seq 20); do code="$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://localhost:8081)" && break; sleep 1; done
 echo "UI HTTP $code"
-# [예상 - 미검증] 200(책 p318). 틀리면: hubble-ui 파드의 frontend 로그
 [[ "$code" == 200 ]] || die "UI 가 응답하지 않는다"
 if [[ -n "${UI_HOLD:-}" ]]; then
   echo "Mac 브라우저에서 http://localhost:8081 을 연다(Lima 포트 전달, 미확인). 끝내려면 Ctrl-C"

@@ -30,7 +30,6 @@ kubectl -n kube-system wait --for=condition=Available deploy/cilium-pre-flight-c
 kubectl -n kube-system get ds cilium cilium-pre-flight-check
 kubectl -n kube-system get deploy cilium-pre-flight-check
 owned_delete -f "$t/preflight.yaml"
-# [예상 - 미검증] preflight DaemonSet READY 가 cilium 과 같고 Deployment 1/1. 틀리면: cnp-validator 로그를 보고 업그레이드하지 않는다(set -e 로 멈춘다)
 
 step "helm upgrade (--reuse-values 를 쓰지 않는다)"
 baseline
@@ -44,4 +43,3 @@ cilium version
 [[ "$(agent_version)" == "$TO_VERSION" ]] || die "업그레이드 뒤 버전이 $(agent_version)"
 step "집계"
 summary "$t0" "$t1"
-# [예상 - 미검증] client, client-x 는 실패가 0 에 가깝고 client-l7 은 Envoy 교체 구간에 실패(버전 노트 서문: L7 프록시 경로는 끊긴다). 숫자는 기록만 하고 통과 기준으로 쓰지 않는다

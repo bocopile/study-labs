@@ -13,7 +13,6 @@ run_pod hubble-l7 client curlimages/curl:8.16.0 app=client sleep 86400
 kubectl -n hubble-l7 wait --for=condition=Ready pod/client --timeout=180s
 [[ "$(req)" == 200 ]] || die "정책 전 요청이 200 이 아니다 (외부 접속)"
 flows
-# [예상 - 미검증] 목적지가 IP:80 (world) (책 p313). 틀리면: 이전 DNS 이력이 남아 있을 수 있다
 
 step "2단계: DNS 가시성 (책 p314)"
 owned_apply -f "$M/dns-visibility.yaml"
@@ -21,7 +20,6 @@ kubectl -n hubble-l7 wait --for=condition=Valid cnp/dns-visibility --timeout=60s
 sleep 10
 req
 flows
-# [예상 - 미검증] 200, example.com 이름과 DNS 줄. 틀리면: 정책 판정, DNS 응답 순
 
 step "3단계: HTTP 가시성 (책 p315)"
 owned_apply -f "$M/http-visibility.yaml"
@@ -29,7 +27,6 @@ kubectl -n hubble-l7 wait --for=condition=Valid cnp/http-visibility --timeout=60
 sleep 10
 req
 flows
-# [예상 - 미검증] http-request, http-response(책 p316)
 step "HTTP 플로우 JSON"
 json="$(agent_exec hubble observe -n hubble-l7 --protocol http --last 500 -o json)"; echo "$json"
 echo "$json" | jq -e 'select(.flow.l7.http.method == "GET")' >/dev/null || die "http.method 가 있는 플로우가 없다"

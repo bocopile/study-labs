@@ -47,11 +47,8 @@ step "접속"
 rc=0
 kubectl exec client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' "http://$server:8080" || rc=$?
 echo "curl 종료 코드: $rc"
-# [예상 - 미검증] 000, 종료 코드 28. 근거: 책 p228, ipmasq 기본 목록. 틀리면: 서버에 Pod 대역 경로가 있으면 연결이 정상이다
 step "서버 캡처 (pod=$pod_ip)"
 docker logs "$cap_id" 2>&1
-# [예상 - 미검증] 출발지가 Pod IP 인 SYN 과 목적지가 Pod IP 인 SYN-ACK. 근거: 책 p228.
-# 틀리면: SYN 없음 / SYN 만 / 둘 다 있고 curl 성공을 구별해 적는다. SYN 이 없으면 중지 조건이다
 
 step "다른 Pod 의 이름 확인 (중지 조건)"
 kubectl exec client -- nslookup -timeout=3 kubernetes.default.svc.cluster.local || echo "이름 확인 실패(exit=$?)"

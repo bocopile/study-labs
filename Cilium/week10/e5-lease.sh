@@ -16,5 +16,3 @@ kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg shell -- db/sho
 kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg shell -- db/show devices
 kubectl -n kube-system get cm cilium-config -o yaml | grep -E 'k8s-client-(qps|burst)' || echo "k8s-client 키 없음"
 kubectl -n kube-system logs "$pod" -c cilium-agent | grep -i -E 'l2|client-side throttling' | tail -n 20 || true
-# [예상 - 미검증] Lease 이름은 cilium-l2announce-default.httpd 또는 -default-httpd(어느 쪽인지 기록), leaseDurationSeconds 15, l2-announce 에 VIP 와 eth0 한 줄, devices 의 eth0 Selected=true
-# 근거: 책 p206, v1.20.5 소스와 문서 예시(서로 형식이 다르다). 틀리면: 정책의 interfaces 와 devices 설정

@@ -23,7 +23,6 @@ sleep 5
 kubectl -n "$NS_LAB" exec fqtest2 -- dig docs.cilium.io. | grep -E 'status|ANSWER:'
 curl_row fqtest2 https://docs.cilium.io
 kubectl -n "$NS_LAB" exec fqtest2 -- dig +short docs.cilium.io A
-# [예상 - 미검증, 가설] dig 는 NOERROR, curl 은 연결 단계 timeout(000). DNS 프록시를 안 거쳐 IP 가 학습되지 않는다는 소스 해석. 틀리면: 원인을 이 확인만으로 가르지 않는다
 
 step "책 설정(matchPattern \"*\")과 대조군"
 owned_apply -n "$NS_LAB" -f "$M/blog-fqdn-egress.yaml"
@@ -32,13 +31,11 @@ expect_code 000 "fqtest -> https://example.com (목록 밖)" "$NS_LAB" fqtest ht
 expect_code '[1-5][0-9][0-9]' "fqtest -> https://cilium.io" "$NS_LAB" fqtest -I https://cilium.io
 expect_code '[1-5][0-9][0-9]' "fqtest -> https://docs.cilium.io (대조군)" "$NS_LAB" fqtest -I https://docs.cilium.io
 kubectl -n "$NS_LAB" exec fqtest -- dig does-not-exist.invalid. | grep -E 'status|ANSWER:'
-# [예상 - 미검증] 표와 같고 does-not-exist.invalid 는 NXDOMAIN(책 p278). 틀리면: cnp VALID, 에이전트 로그
 
 step "학습된 이름과 IP (fqtest 가 있는 노드)"
 agent_exec "$NS_LAB" fqtest cilium-dbg fqdn cache list --source lookup
 agent_exec "$NS_LAB" fqtest cilium-dbg fqdn cache list --source global
 agent_exec "$NS_LAB" fqtest cilium-dbg ip list | grep -B1 -A1 fqdn || echo "fqdn 라벨 항목 없음"
-# [예상 - 미검증] lookup 에 fqtest 의 cilium.io., docs.cilium.io. 가 TTL, IP 와 함께. fqtest2 의 줄은 없다. ip list 에 fqdn: 라벨
 owned_delete -n "$NS_LAB" cnp fqdn-nodns fqdn-egress
 owned_delete -n "$NS_LAB" pod fqtest fqtest2
 verdict

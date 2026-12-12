@@ -20,5 +20,4 @@ sleep 15   # 재시작 뒤 구간도 표본에 넣는다
 t1="$(now)"
 step "집계"
 summary "$t0" "$t1"
-# [예상 - 미검증] client, client-x 는 실패 0 (책 p327, p335 의 L3/L4 경로). client-l7 은 관찰값이다(에이전트만 재시작하고 Envoy DaemonSet 은 그대로). 틀리면: 실패 시각을 에이전트 파드 상태와 대조한다
 [[ "$FAILS_client" -eq 0 && "$FAILS_client_x" -eq 0 ]] || die "L4 요청이 실패했다. 원인을 가르지 못하면 그대로 적는다"

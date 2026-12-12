@@ -15,7 +15,6 @@ for c in $CLUSTERS; do
   kn "$c" get secret cilium-ca -o jsonpath="{.data['ca\.crt']}" | base64 --decode >> "$tmp/bundle.crt"
 done
 grep -c 'BEGIN CERTIFICATE' "$tmp/bundle.crt"
-# [예상 - 미검증] 클러스터 수와 같다. 틀리면: cilium-ca Secret 의 ca.crt 가 여러 장인지 본다
 
 {
   printf 'tls:\n  caBundle:\n    enabled: true\n    content: |\n'
@@ -33,8 +32,6 @@ step "메시 상태"
 for c in $CLUSTERS; do
   cilium --context "kind-$c" clustermesh status --wait
 done
-# [예상 - 미검증] 모든 노드와 KVStoreMesh 복제본이 나머지 클러스터에 연결된다. 근거: 책 p185.
-# 틀리면: e3 의 troubleshoot 를 다시 실행하고 cilium-root-ca.crt ConfigMap 의 인증서 수를 본다
 
 if [[ "${CONNECTIVITY:-0}" == 1 ]]; then
   step "쌍별 connectivity test (오래 걸린다)"
@@ -45,5 +42,4 @@ if [[ "${CONNECTIVITY:-0}" == 1 ]]; then
         --test '!check-log-errors/no-errors-in-logs'
     done
   done
-  # [예상 - 미검증] 모두 통과. 로그 오류 검사는 e3 의 의도된 오류 때문에 뺀다(책 p186)
 fi

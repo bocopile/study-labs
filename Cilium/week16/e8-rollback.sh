@@ -22,6 +22,5 @@ t1="$(now)"
 cilium version
 [[ "$(agent_version)" == "$FROM_VERSION" ]] || die "롤백 뒤 버전이 $(agent_version)"
 kubectl get crd ciliumnetworkpolicies.cilium.io -o jsonpath='{.metadata.labels}{"\n"}'
-# [예상 - 미검증] ConfigMap 과 파드 템플릿은 돌아간다. CRD 스키마는 되돌아간다는 근거가 없다(블로그 본문). 위 라벨을 기록한다
 step "집계"
 summary "$t0" "$t1"

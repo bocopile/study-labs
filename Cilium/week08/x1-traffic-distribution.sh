@@ -26,11 +26,9 @@ count() {
 }
 step "기본"
 count
-# [예상 - 미검증] 두 영역이 섞여 나온다. 근거: 책 p147
 
 step "trafficDistribution: PreferClose"
 kubectl -n default patch svc echo -p '{"spec":{"trafficDistribution":"PreferClose"}}'
 hinted() { kubectl -n default get endpointslices -l kubernetes.io/service-name=echo -o yaml | grep -q forZones; }
 wait_for 60 hinted || die "EndpointSlice 에 zone 힌트가 없다"
 count
-# [예상 - 미검증] 각 클라이언트가 자기 영역만 응답받는다(a 는 zone-a). 근거: 책 p148, loadBalancer.serviceTopology=true. 틀리면: helm get values 와 service list 를 본다

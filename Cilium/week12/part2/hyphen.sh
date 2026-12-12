@@ -64,9 +64,4 @@ probe "OR, test 라벨" 0 0
 apply_policy and
 sleep 10
 probe "AND, test 라벨" 0 10
-# [예상 - 미검증] AND, 라벨 없음: 8080 실패, 9113 실패
-# [예상 - 미검증] OR, 라벨 없음: 8080 응답, 9113 실패
-# [예상 - 미검증] OR, test 라벨: 8080 응답, 9113 응답
-# [예상 - 미검증] AND, test 라벨: 8080 응답, 9113 실패
-# 다르면: 반영이 늦었을 수 있으므로 probe를 한 번 더 실행하고, 그래도 다르면 kubectl get cnp,ccnp -A와 Pod 라벨을 본다
 [[ "$failures" == 0 ]] || die "판정 불일치 $failures건. 정책과 Pod 라벨을 확인하고 정리한 뒤 다시 실행한다"

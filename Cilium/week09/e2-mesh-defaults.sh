@@ -9,7 +9,4 @@ for c in $CLUSTERS; do
   step "$c"
   kn "$c" get configmap cilium-config -o yaml |
     grep -E 'policy-default-local-cluster|clustermesh-cache-ttl|clustermesh-default-global-namespace|max-connected-clusters'
-  # [예상 - 미검증] policy-default-local-cluster "true", clustermesh-cache-ttl "0s",
-  # clustermesh-default-global-namespace "true", max-connected-clusters "255".
-  # 근거: 차트 1.20.5 helm template 렌더 확인. 틀리면: cilium-cli 가 다른 값을 넣었는지 helm get values 로 본다
 done

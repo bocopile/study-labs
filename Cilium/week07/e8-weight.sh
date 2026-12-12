@@ -25,4 +25,3 @@ for i in $(seq 1 1000); do
     (( fail < 10 )) || { echo "STOP at $i"; break; }
   fi
 done | sort | uniq -c
-# [예상 - 미검증] echo-1, echo-2 합이 1000 이고 각각 500 근처. 근거: weight 50/50, 책 p131. 틀리면: 한쪽이 0 이면 Route 조건과 백엔드 준비를 본다

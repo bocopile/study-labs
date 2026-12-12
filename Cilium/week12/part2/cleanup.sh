@@ -10,5 +10,4 @@ owned_delete -n "$NS_LAB" cnp w12-hyphen w12-invalid
 lab_restore_metadata part2-test
 remaining="$(lab_kube -n "$NS_LAB" get cnp -o name)"
 lab_kube -n "$NS_LAB" get cnp
-# [예상 - 미검증] 남은 정책이 없다. 네임스페이스 삭제는 앞 글의 정리 실습을 따른다
 [[ -z "$remaining" ]] || die "w12-lab에 정책이 남아 있다"

@@ -19,5 +19,3 @@ kubectl -n hr exec hr-client -- curl -s -m 5 -o /dev/null -w "hr %{http_code}\n"
 kubectl exec client -- curl -s -m 5 -o /dev/null -w "control %{http_code}\n" "http://$server2:8080" || echo "control exit=$?"
 sleep 1
 docker logs --since "$start" cilium-echo2
-# [예상 - 미검증] 성공하고 hr 의 출발지는 hr-client 노드 IP, egress IP 가 아니다. 근거: nat.h 일반 masquerade, 책 p237.
-# 틀리면: 실패해도 p230("다른 곳은 막힌다")이 맞다고 판정하지 않는다. 대조군과 비교한다

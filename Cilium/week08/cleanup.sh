@@ -15,4 +15,3 @@ restore_maglev_labels
 for key in maglev-bgp dsr maglev xdp lrp; do lab_restore_helm "$key"; done
 kubectl -n default get pod,svc
 helm -n kube-system get values cilium
-# [예상 - 미검증] default 에 kubernetes 서비스만 남는다

@@ -12,7 +12,6 @@ owned_apply -n default -f "$M/nginx-deployment.yaml" -f "$M/netshoot-client-pod.
 lab_kube -n default rollout status deployment/nginx-deployment --timeout=180s
 lab_kube -n default wait --for=condition=Ready pod/netshoot-client --timeout=180s
 lab_kube -n default get pods,endpointslices -o wide
-# [예상 - 미검증] 두 파드가 같은 노드에 있고 IP 는 10.42.0.0/16 안이다
 
 step "세 경로 접근"
 pod_ip="$(lab_kube -n default get pod -l app.kubernetes.io/name=nginx -o jsonpath='{.items[0].status.podIP}')"
@@ -21,4 +20,3 @@ for target in "$pod_ip" "$cluster_ip" nginx-service; do
   printf '%s -> ' "$target"
   lab_kube -n default exec netshoot-client -- curl --max-time 3 -s -o /dev/null -w '%{http_code}\n' "http://$target"
 done
-# [예상 - 미검증] 셋 다 200

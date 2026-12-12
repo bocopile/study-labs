@@ -26,7 +26,6 @@ step "Egress Gateway 켜기 (KPR 과 BPF masquerade 필요. ip-masq-agent 는 �
 apply_cilium egress --set egressGateway.enabled=true --set bpf.masquerade=true --set kubeProxyReplacement=true \
   --set ipMasqAgent.enabled=false
 cilium config view | grep -E 'enable-ipv4-masquerade|enable-bpf-masquerade|enable-egress-gateway'
-# [예상 - 미검증] 셋 다 true. 틀리면: 값 미반영이므로 진행하지 않는다
 
 step "gateway 노드 라벨과 보조 IP"
 lab_change_metadata egress-hr node kind-worker3 labels egress-gw hr
@@ -58,9 +57,6 @@ for node in kind-worker kind-worker3; do
   echo "-- $node ($agent)"
   kubectl -n kube-system exec "$agent" -c cilium-agent -- cilium-dbg bpf egress list
 done
-# [예상 - 미검증] Gateway IP 는 kind-worker3 의 노드 IP. Egress IP 열은 출발 노드에서 0.0.0.0, gateway 노드에서 hr IP.
-# 근거: 책 p236, 문서 Troubleshooting. 열은 다섯 개(Egress Ifindex 포함, v1.20.5 bpf_egress_list.go).
-# 틀리면: 행이 없으면 접속하지 말고 라벨, 선택자, operator 로그를 본다
 echo "kind-worker3=$(node_ip kind-worker3)"
 
 step "접속"
@@ -70,10 +66,7 @@ for t in hr sales; do
 done
 sleep 1
 docker logs --since "$start" cilium-echo
-# [예상 - 미검증] 출발지가 hr 은 hr IP, sales 는 sales IP. 근거: 책 p236. 틀리면: 선택자, 보조 IP, 적용 지연
 
 step "gateway 노드의 NAT 통계 (30초마다 갱신)"
 sleep 35
 kubectl -n kube-system exec "$(agent_on kind-worker3)" -c cilium-agent -- cilium-dbg shell -- db/show nat-stats
-# [예상 - 미검증] EgressIP 가 hr IP 이고 RemoteAddr 가 서버:8080 인 TCP 행(사라졌을 수 있다). 근거: 문서 출력 형식.
-# 행이 없어도 접속 실패로 판정하지 않는다

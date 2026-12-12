@@ -21,7 +21,5 @@ for c in $CLUSTERS; do
     CLUSTER_NAME="$c" common/kind/up.sh week09 kind.yaml "values-$c.yaml"
   fi
   mem "$c 생성 뒤"
-  # [예상 - 미검증] 클러스터 하나가 늘 때마다 available 이 줄고 3개 뒤에도 여유가 남는다. 근거: VM 24GiB, 노드 9개.
-  # 틀리면: available 이 4GiB 아래면 week09/down.sh 뒤 CLUSTERS="red green" 으로 다시 한다
 done
 kubectl config use-context kind-red

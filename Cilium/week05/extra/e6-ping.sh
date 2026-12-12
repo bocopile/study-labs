@@ -22,7 +22,3 @@ cat "$tmp/cap" "$tmp/err"
 
 step "ping 후 cilium_vxlan 카운터"
 onnode ip -s link show cilium_vxlan
-# [예상 - 미검증] 응답이 ttl=63(초기 TTL 64 가정). 근거: 책 p76, ipv4_dec_ttl. 틀리면: 값을 그대로 기록한다
-# [예상 - 미검증] 카운터가 이 ping 때문에 늘지는 않는다. 장치 전체 카운터라 보조 관찰이고, 다른 노드의 트래픽(health 점검 등)이 섞이면 늘 수 있다.
-# 근거: 책 p78. 틀리면: 섞인 트래픽을 먼저 본다(블로그의 단일 노드에서는 섞일 원격 노드가 없다)
-# [예상 - 미검증] 캡처에 echo request 2, echo reply 2 가 터널 헤더 없이 보인다. 근거: 책 p79. 틀리면: pod-a 쪽 장치에서 다시 잡는다

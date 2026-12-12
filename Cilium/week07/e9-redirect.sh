@@ -13,4 +13,3 @@ wait_for 30 redirected || echo "301 이 관찰되지 않는다. 아래 출력으
 for p in original-prefix path-and-status; do
   curl -s --max-time 5 -o /dev/null -w "$p exit=%{exitcode} http=%{http_code} location=%{redirect_url}\n" "http://$ip/$p" || true
 done
-# [예상 - 미검증] original-prefix 302, path-and-status 301, 둘 다 /replacement-prefix. 근거: 책 p135~p137, HTTPRoute CRD 기본 302. 틀리면: Route 조건을 먼저 본다

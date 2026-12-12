@@ -57,7 +57,6 @@ wait_for 120 up || { docker exec w8-frr vtysh -c 'show bgp summary'; die "BGP �
 ip="$(vip)"
 docker exec w8-frr vtysh -c 'show bgp summary' -c 'show ip route bgp'
 status_line 'Backend Selection|Mode'
-# [예상 - 미검증] 이웃 2개 Established, $ip/32 의 next hop 에 두 노드. 근거: 책 p166~
 
 step "같은 출발지 포트를 두 노드로 보낸다"
 docker run -d --name w8-client --label lab=cilium-w08 --network kind --cap-add NET_ADMIN "$NETSHOOT" sleep infinity >/dev/null
@@ -70,5 +69,3 @@ for port in 40001 40002 40003 40004 40005 40006 40007 40008; do
   done
   echo "$line"
 done
-# [예상 - 미검증] 각 줄의 두 값이 같고, 포트를 바꾸면 백엔드가 달라질 수 있다. 근거: 모든 에이전트가 같은 seed 와 표 크기를 쓴다(kubeproxy-free 문서의 Maglev)
-# 틀리면: 두 값이 다르면 두 노드의 status(Backend Selection)와 service list 를 본다. FAIL 은 선택 결과가 아니라 요청 실패다

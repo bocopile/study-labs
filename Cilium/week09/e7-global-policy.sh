@@ -26,5 +26,3 @@ probe() {
 step "허용/차단"
 probe frontend
 probe mesh-test
-# [예상 - 미검증] frontend 는 200, mesh-test 는 code=000 exit=28. 근거: 책 p195~p196, nginx ingress 정책.
-# 틀리면: hubble 없이 볼 곳은 green 에서 kubectl get cnp, cilium-dbg monitor --type drop

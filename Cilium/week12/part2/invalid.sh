@@ -27,4 +27,3 @@ EOF
 sleep 5
 lab_kube -n "$NS_LAB" get cnp w12-invalid
 lab_kube -n "$NS_LAB" get cnp w12-invalid -o jsonpath='{.status.conditions[?(@.type=="Valid")].message}{"\n"}'
-# [예상 - 미검증] apply는 성공하고 VALID는 False다. 메시지는 combining ... is not supported yet 형식이며 두 이름의 순서는 다를 수 있다

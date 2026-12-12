@@ -22,5 +22,4 @@ lab_kube -n default exec unauthorized-client -- curl --max-time 3 -s -o /dev/nul
 hubble observe -t policy-verdict --last 20
 hubble observe --from-pod default/netshoot-client --last 20
 hubble observe --verdict DROPPED --last 20
-# [예상 - 미검증] policy-verdict, to-proxy, http-request 흐름이 보인다. 단일 노드라 to-overlay 는 없을 것으로 본다
 # 되돌리기: week03/cleanup.sh

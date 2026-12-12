@@ -20,4 +20,3 @@ lab_restore_helm l2
 kubectl -n default get deploy,svc
 kubectl get ciliumloadbalancerippool
 kubectl -n kube-system get lease -o name | grep l2announce || echo "l2announce Lease 없음"
-# [예상 - 미검증] 만든 것이 없고 Lease 도 없다. Lease 가 지워지는 시점은 확인하지 못했다

@@ -10,6 +10,3 @@ step "설정 맵"
 kubectl -n kube-system get cm cilium-config -o yaml |
   grep -E 'routing-mode|tunnel-protocol|enable-tcx|enable-endpoint-routes|auto-direct-node-routes|ipv4-native-routing-cidr|enable-host-legacy-routing'
 uname -r
-# [예상 - 미검증] Routing 에 Network: Tunnel [vxlan], Host: Legacy(masquerading 이 iptables 라 BPF host routing 요건 미달), Attach Mode TCX(노드 수준 표시).
-# routing-mode tunnel, tunnel-protocol vxlan, enable-tcx true. enable-endpoint-routes 는 없거나 false.
-# 근거: values.yaml, v1.20.5 client.go 와 차트 기본값, tuning 문서. 틀리면: 본문의 해당 문장이 이 환경에 적용되지 않는다

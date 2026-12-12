@@ -11,4 +11,3 @@ step "에이전트 상태와 설정"
 kubectl -n kube-system exec "$(agent_on kind-worker)" -c cilium-agent -- cilium-dbg status | grep -i KubeProxyReplacement
 kubectl -n kube-system exec "$(agent_on kind-worker)" -c cilium-agent -- cilium-dbg config --all \
   | grep -E 'EnableL2Announcements|KubeProxyReplacement|EnableExternalIPs'
-# [예상 - 미검증] 노드 3대, control-plane 라벨은 1대(블로그 단일 노드와 다름), KPR True, EnableL2Announcements false. 틀리면: helm get values

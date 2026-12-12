@@ -19,5 +19,4 @@ expect allow "collector -> 9113" http "$NS_METRICS" collector "$mm"
 expect allow "test -> 8080" http "$NS_BOOK" test http://webserver
 expect deny  "other -> 8080" http "$NS_BOOK" other http://webserver
 expect allow "other -> kube-dns 조회 (다른 endpoint 는 안 잠김)" kubectl -n "$NS_BOOK" exec other -- dig +time=2 +tries=1 kubernetes.default.svc.cluster.local
-# [예상 - 미검증] 표와 같다. enableDefaultDeny.ingress=false 라 다른 endpoint 는 잠기지 않는다. 틀리면: ccnp 의 status 를 본다
 verdict

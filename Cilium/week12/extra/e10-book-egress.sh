@@ -16,7 +16,6 @@ step "egress 빈 규칙"
 owned_apply -n "$NS_BOOK" -f "$M/webserver-no-egress.yaml"
 expect deny  "webserver -> apiserver" http "$NS_BOOK" "$pod" "$apiserver" -c nginx
 expect allow "test -> webserver:8080 (응답은 나간다)" http "$NS_BOOK" test "http://$ip:8080/"
-# [예상 - 미검증] 밖으로는 시간 초과, 들어온 연결의 응답은 정상(책 p248). 틀리면: error(127) 이면 curl 이 이미지에 없다
 
 step "enableDefaultDeny: false 는 그 정책만 면제한다"
 owned_delete -n "$NS_BOOK" cnp webserver-no-egress
@@ -37,6 +36,5 @@ YAML
 expect allow "webserver -> apiserver" http "$NS_BOOK" "$pod" "$apiserver" -c nginx
 owned_apply -n "$NS_BOOK" -f "$M/webserver-no-egress.yaml"
 expect deny  "webserver -> apiserver (다른 정책이 default deny)" http "$NS_BOOK" "$pod" "$apiserver" -c nginx
-# [예상 - 미검증] 표와 같다(책 p247). 틀리면: cnp 의 VALID 열을 본다
 owned_delete -n "$NS_BOOK" cnp
 verdict

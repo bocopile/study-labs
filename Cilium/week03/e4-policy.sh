@@ -23,18 +23,15 @@ owned_apply -n default -f "$M/unauthorized-client.yaml"
 lab_kube -n default wait --for=condition=Ready pod/unauthorized-client --timeout=180s
 probe unauthorized-client http://nginx-service
 probe netshoot-client http://nginx-service
-# [예상 - 미검증] 둘 다 200
 
 step "L3/L4 정책"
 owned_apply -n default -f "$M/policy.yaml"
 sleep 5   # 정책 반영 대기. 결과가 다르면 몇 초 뒤 다시 실행한다
 probe unauthorized-client http://nginx-service
 probe netshoot-client http://nginx-service
-# [예상 - 미검증] unauthorized 는 exit=28(시간 초과), netshoot 은 200
 
 step "L7 정책으로 교체 (이름이 같아 앞 정책을 바꾼다)"
 owned_apply -n default -f "$M/policy-with-l7.yaml"
 sleep 5
 probe netshoot-client http://nginx-service/50x.html
 probe netshoot-client http://nginx-service/index.html
-# [예상 - 미검증] 50x.html 은 403, index.html 은 200. 틀리면: cnp 상태와 hubble 흐름을 먼저 본다

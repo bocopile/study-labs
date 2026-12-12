@@ -24,4 +24,3 @@ wait_for 60 kubectl get gatewayclass cilium || die "GatewayClass cilium 이 없�
 kubectl wait --for=condition=Accepted gatewayclass/cilium --timeout=120s
 kubectl get gatewayclass
 kubectl -n kube-system logs deploy/cilium-operator | grep -c 'Required GatewayAPI resources are not found' || true
-# [예상 - 미검증] cilium 클래스 ACCEPTED True, 마지막 개수 0. 근거: 설치 문서, cell.go. 틀리면: 빠진 CRD 와 operator 재시작 여부를 본다

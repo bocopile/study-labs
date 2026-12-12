@@ -13,6 +13,5 @@ expect allow "test -> 8080" http "$NS_BOOK" test http://webserver
 step "같은 흐름에 deny 추가"
 owned_apply -n "$NS_BOOK" -f "$M/deny-test-client.yaml"
 expect deny "test -> 8080 (deny 우선)" http "$NS_BOOK" test http://webserver
-# [예상 - 미검증] deny. 근거: 책 p265~266. 틀리면: 두 cnp 의 VALID 열을 본다
 owned_delete -n "$NS_BOOK" cnp
 verdict

@@ -11,4 +11,3 @@ owned_delete -n default -f "$M/unauthorized-client.yaml" -f "$M/nginx-service.ya
   -f "$M/netshoot-client-pod.yaml" -f "$M/nginx-deployment.yaml" --ignore-not-found
 lab_restore_helm hubble
 kubectl -n default get deployment,pod,service,cnp
-# [예상 - 미검증] 기본 kubernetes 서비스만 남는다

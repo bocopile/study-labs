@@ -35,14 +35,12 @@ hits() {
 
 step "affinity 없음"
 hits green
-# [예상 - 미검증] 모든 클러스터의 워커 이름이 섞인다. 근거: 책 p189. 틀리면: global 어노테이션, clustermesh status
 
 step "green 에만 affinity=local"
 LAB_KUBE_CONTEXT=kind-green lab_restore_metadata affinity
 LAB_KUBE_CONTEXT=kind-green lab_change_metadata affinity service nginx annotations service.cilium.io/affinity local
 sleep 5
 hits green
-# [예상 - 미검증] green-* 만. 근거: 책 p190~p191. 틀리면: kubectl --context kind-green get svc nginx -o yaml
 
 step "green 의 백엔드를 0 으로"
 original_replicas="$(k green -n default get deployment nginx -o jsonpath='{.spec.replicas}')"
@@ -51,7 +49,6 @@ scaled=true
 k green -n default wait --for=delete pod -l app.kubernetes.io/name=nginx --timeout=120s
 sleep 5
 hits green
-# [예상 - 미검증] green-* 이 없고 원격 클러스터의 워커만. 근거: 블로그 affinity 표(Active 로컬이 0이면 원격 추가)
 
 step "green 복구 후 $OTHER 에는 affinity 가 없다"
 restore_scale
@@ -59,5 +56,4 @@ scaled=false
 k green -n default rollout status deployment/nginx --timeout=180s
 sleep 5
 hits "$OTHER"
-# [예상 - 미검증] 여러 클러스터가 섞인다. 근거: 책 p192, 설정은 붙인 클러스터에만 영향
 restore_affinity

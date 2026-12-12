@@ -15,7 +15,6 @@ step "네임스페이스, 라벨 필터"
 sleep 10
 hubble observe -n webshop --last 20
 hubble observe -n webshop --label app=frontend --last 20
-# [예상 - 미검증] loadgenerator -> frontend -> checkoutservice, adservice 플로우(책 p309). 틀리면: 호출 파드 로그
 
 step "deny-all-ingress (책 p310)"
 owned_apply -f "$M/deny-all-ingress-webshop.yaml"
@@ -23,6 +22,5 @@ sleep 15
 hubble observe -n webshop -t drop --last 20
 json="$(hubble observe -n webshop -t drop --last 200 -o json)"
 echo "$json" | jq -r '.flow | select(.drop_reason_desc=="POLICY_DENIED") | (.source.pod_name + " -> " + .destination.pod_name)' | sort | uniq -c
-# [예상 - 미검증] 모든 서비스 호출이 Policy denied DROPPED(책 p310~311). 틀리면: cnp VALID
 echo "$json" | grep -q POLICY_DENIED || die "POLICY_DENIED 플로우가 없다"
 owned_delete -n webshop cnp deny-all-ingress

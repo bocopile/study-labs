@@ -27,5 +27,4 @@ for _ in $(seq 10); do kubectl -n hubble-l7 exec client -- curl -s -o /dev/null 
 step "kind-worker 의 9965 (에이전트는 hostNetwork)"
 out="$(docker exec "$NODE" curl -s localhost:9965/metrics)"
 echo "$out" | grep -E '^hubble_(flows_processed_total|http_requests_total)'
-# [예상 - 미검증] http_requests_total 의 destination=example.com, source 는 파드 이름(워크로드 없는 파드라는 가정). 틀리면: 응답 플로우 기준으로 뒤집혔는지, 평가 순서를 본다
 echo "$out" | grep -q '^hubble_http_requests_total.*destination="example.com"' || echo "destination=example.com 인 시계열이 없다(FAIL 로 기록)"

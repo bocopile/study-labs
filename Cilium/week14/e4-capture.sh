@@ -57,8 +57,6 @@ step "1단계: 끈 상태 (양성 대조군)"
 cap_start before
 req client
 cap_stop before
-# [예상 - 미검증] HTTP 200, 토큰 줄 1 이상, udp 51871 은 0. 근거: 책 p301~p302.
-# 틀리면: 토큰이 안 보이면 캡처 지점이 잘못됐다. 2단계의 "안 보임"은 의미가 없다
 
 step "암호화 켜기"
 set_wireguard true
@@ -71,10 +69,6 @@ req client
 cap_stop after
 step "요청 뒤 peer 값"
 peers
-# [예상 - 미검증] HTTP 200, 토큰 0, tcp 80 0, 두 노드 주소 사이 udp 51871. 근거: 책 p302~p303.
-# 틀리면: peer-count, 캡처 인터페이스를 본다. native routing 이라 안쪽 VXLAN 은 원래 없다
-# [예상 - 미검증] last-handshake-time 이 최근이고 transfer-tx, transfer-rx 가 는다. 근거: 문서, API 모델 WireguardPeer.
-# 값이 그대로여도 이것만으로 판정하지 않는다
 
 step "3단계: hostNetwork 반례"
 owned_apply -f "$W14/manifests/client-host.yaml"
@@ -82,6 +76,4 @@ kubectl wait --for=condition=Ready pod/client-host --timeout=120s
 cap_start hostnet
 req client-host
 cap_stop hostnet
-# [예상 - 미검증] HTTP 200 이고 암호화를 켠 상태에서도 토큰이 평문으로 보인다. 근거: 책 p304, 문서 경로 표.
-# 틀리면: nodeEncryption 이 켜졌는지 본다. 책은 출력을 싣지 않았다
 echo "pcap: $out"

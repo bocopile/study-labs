@@ -22,13 +22,11 @@ expect_code 200 "test GET /api"   "$NS_BOOK" test http://webserver/api
 expect_code 403 "test GET /"      "$NS_BOOK" test http://webserver/
 expect_code 403 "test POST /api"  "$NS_BOOK" test -X POST http://webserver/api
 expect_code 000 "other GET /api (L3/L4 에서 drop)" "$NS_BOOK" other http://webserver/api
-# [예상 - 미검증] L7 불일치는 403, 허용 안 된 출발지는 응답 없음(책 p269~270). 틀리면: cnp VALID, cilium-envoy 로그
 
 step "egress: Host 가 example.com 인 HTTP 만"
 owned_delete -n "$NS_BOOK" cnp
 owned_apply -n "$NS_BOOK" -f "$M/http-egress-policy.yaml"
 expect_code 403 "test GET http://cilium.io" "$NS_BOOK" test http://cilium.io
 expect_code 200 "test GET http://example.com" "$NS_BOOK" test http://example.com
-# [예상 - 미검증] 표와 같다. 외부 접속이 없으면 BLOCKED
 owned_delete -n "$NS_BOOK" cnp
 verdict

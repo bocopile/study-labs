@@ -20,6 +20,3 @@ kubectl exec client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' "http://$se
 echo "curl 종료 코드: $rc"
 sleep 1
 docker logs --since "$start" cilium-echo
-# [예상 - 미검증] 200, 종료 코드 0. 근거: 책 p225. 틀리면: e5 를 진행하지 않는다
-# [예상 - 미검증] 로그의 출발지가 kind-worker 의 노드 IP 이고 Pod IP(10.244.x.x)가 아니다. 근거: 책 p226.
-# 틀리면: Pod IP 면 변환이 꺼졌거나 서버가 제외 대역이다. 노드 IP 도 Pod IP 도 아니면 중간 NAT 를 본다

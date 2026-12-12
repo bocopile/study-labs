@@ -24,5 +24,3 @@ ip="$(gw_ip my-gateway)"
 curl -s --max-time 5 -o /dev/null -D - "http://$ip/details/1" | grep -iE '^(HTTP/|server:)' || echo "details 요청 실패"
 curl -s --max-time 5 -o /dev/null -w 'missing-backend http=%{http_code}\n' "http://$ip/missing" || true
 outside_curl "http://$ip/details/1"
-# [예상 - 미검증] GatewayClass Accepted, Gateway Accepted/Programmed, Route Accepted 가 True. http-app-missing 은 ResolvedRefs=False (BackendNotFound), /missing 은 500, /details/1 은 200 에 server: envoy
-# 근거: 책 p127~p129, route_checks.go, Gateway API v1.6.3 의 500 규칙. 틀리면: 조건의 reason 을 먼저 읽는다. attachedRoutes 값은 기록만 한다

@@ -13,7 +13,6 @@ kubectl -n hubble-l7 get pod client >/dev/null || die "e4 를 먼저 실행한�
 step "가리기 전"
 req "$token"
 flows | grep -c -- "$token" || die "가리기 전 플로우에 헤더 값이 없다"
-# [예상 - 미검증] Authorization 값이 그대로 보인다(책 p317)
 
 restore() {
   step "복구"
@@ -34,8 +33,6 @@ json="$(flows)"
 echo "$json" | grep -o 'HUBBLE_REDACTED' | head -n 3 || true
 echo "$json" | grep -q -- "$after" && die "가린 뒤에도 값이 보인다"
 echo "$json" | grep -q HUBBLE_REDACTED || die "HUBBLE_REDACTED 가 없다"
-# [예상 - 미검증] 값이 HUBBLE_REDACTED(책 p317)
 
 step "Exporter 파일 (kind-worker 에이전트)"
 agent_exec sh -c 'ls -l /var/run/cilium/hubble/; wc -l /var/run/cilium/hubble/events.log; tail -n 2 /var/run/cilium/hubble/events.log'
-# [예상 - 미검증] JSON 줄이 쌓이고 10MB 에서 회전, 백업 5개(책 p312). 회전은 확인하지 않는다

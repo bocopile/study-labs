@@ -21,5 +21,4 @@ expect deny  "other -> 8080" http "$NS_BOOK" other http://webserver
 expect allow "test  -> 8080" http "$NS_BOOK" test http://webserver
 expect deny  "test  -> 9113" http "$NS_BOOK" test "$m"
 expect deny  "collector -> 9113" http "$NS_METRICS" collector "http://webserver-metrics.$NS_BOOK:9113/metrics"
-# [예상 - 미검증] 표와 같다. 근거: 책 p254. 8080 은 Service 80 이 아니라 Pod 포트다. 틀리면: DNS(egress 제한 없음)와 endpoint 상태를 본다
 verdict

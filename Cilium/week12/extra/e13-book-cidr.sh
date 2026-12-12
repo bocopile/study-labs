@@ -15,7 +15,6 @@ step "toCIDR 1.1.1.1/32"
 owned_apply -n "$NS_BOOK" -f "$M/tocidr.yaml"
 expect deny  "test -> 1.0.0.1" http "$NS_BOOK" test https://1.0.0.1
 expect allow "test -> 1.1.1.1" http "$NS_BOOK" test https://1.1.1.1
-# [예상 - 미검증] 1.1.1.1 만 허용(책 p264 는 1.1.1.2 를 쓴다. 여기서는 응답이 있는 1.0.0.1 로 바꿨다)
 
 step "Pod 대역을 toCIDR 로 허용해도 Pod 에는 닿지 않는다"
 owned_apply -n "$NS_BOOK" -f - <<YAML
@@ -32,6 +31,5 @@ spec:
         - "$ip/32"
 YAML
 expect deny "test -> webserver Pod IP (toCIDR)" http "$NS_BOOK" test "http://$ip:8080/"
-# [예상 - 미검증] deny. 근거: 이미 identity 가 있는 IP 에는 CIDR 규칙이 적용되지 않는다(책 p263). 틀리면: policy-cidr-match-mode 설정을 본다
 owned_delete -n "$NS_BOOK" cnp
 verdict

@@ -8,6 +8,4 @@ for n in $(kind get nodes --name "$CLUSTER_NAME"); do
 done
 kubectl -n kube-system get pod -l name=cilium-operator -o wide
 kubectl -n kube-system get ds -o name | grep cilium
-# [예상 - 미검증] 9964 는 노드 3대 모두, 9963 은 오퍼레이터 파드가 있는 노드 하나만(블로그는 단일 노드), 9962, 9965 는 없음
 kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status | grep -i -E 'hubble|controller'
-# [예상 - 미검증] Hubble Ok, Metrics: Disabled, Controller Status healthy

@@ -16,4 +16,3 @@ kubectl -n default rollout status deployment/httpd --timeout=180s
 wait_for 60 has_svc_ip httpd || die "EXTERNAL-IP 가 없다"
 kubectl -n default get svc httpd
 kubectl -n default get pod -l app=httpd -o wide
-# [예상 - 미검증] EXTERNAL-IP 가 풀 안의 주소. 근거: 책 p203~p205. 틀리면: 풀의 serviceSelector

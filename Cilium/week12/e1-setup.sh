@@ -26,5 +26,4 @@ owned_run -n "$NS_LAB" test --image=nicolaka/netshoot --restart=Never --command 
 lab_kube -n "$NS_LAB" wait --for=condition=Ready pod/webserver pod/test --timeout=120s ||
   die "Pod 준비 실패: kubectl -n w12-lab describe pod로 ImagePullBackOff와 httpd 기동을 확인한다"
 lab_kube annotate ns "$NS_LAB" study-labs.dev/w12-ready=true
-# [예상 - 미검증] 두 Pod가 Ready가 된다. 근거: 이미지를 받을 수 있고 busybox httpd 옵션이 동작한다는 가정이며 공개 근거는 없다. 틀리면: 이미지 pull, 컨테이너 기동, httpd 옵션 중 어디서 막혔는지 kubectl -n w12-lab describe pod로 먼저 보고 이후 블록은 실행하지 않는다
 # [중지 조건 - 판정 기준이며 예상 결과가 아니다] ImagePullBackOff 또는 120초 시간 초과

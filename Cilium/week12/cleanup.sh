@@ -19,6 +19,5 @@ remaining="$(lab_kube get ns "$NS_LAB" --ignore-not-found -o name)"
 cnps="$(lab_kube get cnp -A -o json)"
 printf 'w12-lab 조회: %s\n' "${remaining:-NotFound}"
 lab_kube get cnp -A
-# [예상 - 미검증] ns 조회는 NotFound이고 cnp 조회에 w12-lab의 정책이 없다. 근거: 네임스페이스 삭제는 안의 리소스를 함께 지운다. 틀리면: Terminating이 길면 잠시 뒤 다시 본다
 [[ -z "$remaining" ]] && jq -e 'all(.items[]; .metadata.namespace != "w12-lab")' <<<"$cnps" >/dev/null ||
   die "w12-lab 또는 정책이 남아 있다"

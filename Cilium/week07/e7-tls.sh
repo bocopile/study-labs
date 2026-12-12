@@ -24,7 +24,6 @@ owned_apply -n "$NS" -f "$M/tls-gateway.yaml"
 wait_for 90 programmed tls-gateway || { kubectl -n "$NS" describe gateway tls-gateway; die "PROGRAMMED 안 됨"; }
 kubectl -n "$NS" get gateway tls-gateway
 kubectl -n cilium-secrets get secrets -l secretsync.cilium.io/owning-secret-name=demo-cert
-# [예상 - 미검증] cilium-secrets 에 복사본 하나. 근거: secretsync_reconcile.go 의 소유 라벨. 틀리면: 동기화가 꺼졌거나 참조가 없다
 
 step "호스트 이름이 있는 접속과 IP 직접 접속"
 ip="$(gw_ip tls-gateway)"
@@ -33,4 +32,3 @@ curl -s --max-time 5 -o /dev/null -w 'host-name: %{http_code}\n' --cacert "$tmp/
 rc=0
 curl -s --max-time 5 -o /dev/null -w 'ip-only: %{http_code}\n' --cacert "$tmp/ca.crt" "https://$ip/details/1" || rc=$?
 echo "ip-only exit=$rc"
-# [예상 - 미검증] 첫째는 200, 둘째는 실패(exit 가 0 이 아니다). 근거: 리스너 hostname, 책 p129~p130. 둘째의 실패 원인(이름 불일치 또는 핸드셰이크)은 가르지 않는다

@@ -19,12 +19,10 @@ step "deny-all-ingress (책 p310)"
 owned_apply -f "$M/deny-all-ingress.yaml"
 for _ in $(seq 10); do code="$(req)" && sleep 2 || break; done; echo "${code}"
 [[ "$code" == 000 ]] || die "차단되지 않았다"
-# [예상 - 미검증] 000 과 시간 초과. 틀리면: cnp VALID
 
 step "드롭 플로우"
 agent_exec hubble observe -n hubble-drop -t drop --last 500
 json="$(agent_exec hubble observe -n hubble-drop -t drop --last 500 -o json)"; echo "$json"
 echo "$json" | jq -r '.flow | [.drop_reason_desc, (.ingress_denied_by // "-" | tostring)] | @tsv' | sort | uniq -c
-# [예상 - 미검증] drop_reason_desc=POLICY_DENIED(책 p311). ingress_denied_by 유무는 단정하지 않는다. 틀리면: 필드 경로가 버전에 따라 다르다
 echo "$json" | grep -q POLICY_DENIED || die "POLICY_DENIED 플로우가 없다"
 owned_delete namespace hubble-drop

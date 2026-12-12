@@ -49,4 +49,3 @@ up() { [[ "$(docker exec w10-frr vtysh -c 'show bgp ipv4 unicast summary json' |
 wait_for 120 up || { docker exec w10-frr vtysh -c 'show bgp summary'; die "세션 2개가 서지 않았다"; }
 docker exec w10-frr vtysh -c 'show bgp summary'
 kubectl -n default get svc httpd-bgp
-# [예상 - 미검증] worker 2대와 Established, httpd-bgp 는 bgp-pool 의 주소. 근거: 책 p213~p219. 틀리면: 에이전트 로그의 bgp 줄, TCP 179

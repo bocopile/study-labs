@@ -15,5 +15,4 @@ done
 lab_kube -n default wait --for=condition=Ready pod/pod-a pod/pod-b --timeout=120s ||
   die "Pod 준비 실패: kubectl -n default describe pod pod-a pod-b로 ImagePullBackOff 등을 확인한다"
 lab_kube -n default get pod pod-a pod-b -o wide
-# [예상 - 미검증] 두 Pod가 Running이고 IP가 설치 때 지정한 10.42.0.0/16 안에 있다. 근거: 설치 값. 틀리면: IPAM 설정이 설치 절차와 다르다
 # [중지 조건 - 판정 기준이며 예상 결과가 아니다] ImagePullBackOff 또는 120초 시간 초과

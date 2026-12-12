@@ -12,12 +12,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "노드 상태"
 lab_kube get nodes
 lab_kube get node "$(hostname -s)" -o jsonpath='{range .status.conditions[?(@.type=="Ready")]}{.status}{" "}{.reason}{" "}{.message}{"\n"}{end}'
-# [예상 - 미검증] False KubeletNotReady 이고 메시지에 NetworkPluginNotReady 가 들어 있다
 
 step "파드 상태"
 lab_kube get pods -A -o wide
-# [예상 - 미검증] 파드 네트워크를 쓰는 CoreDNS 등은 Pending 이다
 
 step "CNI 설정 디렉터리"
 sudo ls -l /etc/cni/net.d 2>/dev/null || echo "디렉터리 없음"
-# [예상 - 미검증] 05-cilium.conflist 가 없다

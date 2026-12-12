@@ -17,4 +17,3 @@ kubectl -n "$NS" wait --for=condition=Ready pod -l probe=true --timeout=180s
 kubectl -n "$NS" get pod -o wide
 baseline
 for p in "${PROBES[@]}"; do echo "== $p"; kubectl -n "$NS" logs "$p" --tail=3; done
-# [예상 - 미검증] 셋 다 200. client->web 은 같은 노드, client-x, client-l7 은 노드 간(블로그의 단일 노드 전제와 다름)

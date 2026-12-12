@@ -23,4 +23,3 @@ if [[ -n "$(kubectl get ns cert-manager --ignore-not-found -o name)" ]]; then
 fi
 kubectl get cnp -A
 kubectl -n cilium-secrets get secret
-# [예상 - 미검증] 정책과 이 실습의 secret 이 남지 않는다

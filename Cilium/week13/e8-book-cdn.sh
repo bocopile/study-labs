@@ -17,5 +17,4 @@ kubectl -n "$NS_BOOK" exec test -- sh -c '
   dig +short cilium.io A; dig +short isovalent.com A
   curl -sS -m5 -o /dev/null -w "resolve 우회 %{http_code} %{remote_ip}\n" --resolve "isovalent.com:443:$ip" https://isovalent.com; echo "exit=$?"
 '
-# [예상 - 미검증] cilium.io 성공, isovalent.com 직접은 28, 우회는 응답. 근거: 책 p282("집필 시점에 동작"). 틀리면: CDN 구성이 바뀌었을 수 있다. 두 dig 결과를 남긴다
 owned_delete -n "$NS_BOOK" cnp fqdn-egress

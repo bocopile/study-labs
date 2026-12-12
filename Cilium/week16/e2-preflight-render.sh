@@ -11,9 +11,7 @@ render --set preflight.enabled=true --set agent=false --set operator.enabled=fal
 grep -n "^kind: \|name: cilium-pre-flight\|touch /tmp/ready\|validate-cnp" "$t/pf.yaml"
 render --set preflight.enabled=true --set preflight.validateCNPs=false --set agent=false --set operator.enabled=false > "$t/pf-nocnp.yaml"
 grep -n "^kind: \|name: cilium-pre-flight" "$t/pf-nocnp.yaml"
-# [예상 - 미검증] 첫 렌더에 DaemonSet 과 Deployment, 둘째는 Deployment 없음
 step "upgradeCompatibility"
 render > "$t/default.yaml"
 render --set upgradeCompatibility=1.9 > "$t/compat.yaml"
 diff "$t/default.yaml" "$t/compat.yaml" | grep -n "dnsproxy-enable-transparent-mode\|enable-bpf-masquerade"
-# [예상 - 미검증] dnsproxy-enable-transparent-mode true -> false, enable-bpf-masquerade 는 1.9 렌더에만

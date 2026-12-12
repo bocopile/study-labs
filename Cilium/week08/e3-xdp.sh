@@ -11,5 +11,3 @@ set_values xdp --set loadBalancer.acceleration=best-effort
 status_line 'XDP Acceleration'
 docker exec kind-worker ip -d link show eth0
 kubectl -n kube-system logs "$(agent_on kind-worker)" -c cilium-agent --since=10m | grep -iE 'best-effort|xdp' | tail -20 || echo "관련 로그 없음"
-# [예상 - 미검증] 상태 줄이 Disabled 가 아니다. eth0(veth)은 XDP 를 지원하므로 무시 로그가 없고 prog/xdp 가 보일 수 있다. 블로그(VM NIC 드라이버에 달림)와 다르다
-# 근거: xdp.go, 커널 veth 의 XDP 지원. 틀리면: "ignoring due to best-effort mode" 로그를 기록한다. 켜졌다는 것은 성능 개선의 증거가 아니다

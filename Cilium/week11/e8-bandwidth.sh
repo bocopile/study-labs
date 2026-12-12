@@ -25,7 +25,6 @@ if [[ "$line" != *EDT* ]]; then
   echo "BLOCKED: 이 환경에서 Bandwidth Manager 가 켜지지 않았다"
   exit 3
 fi
-# [예상 - 미검증] 책대로면 BLOCKED. 블로그의 EDT 형식 예상은 VM 노드 기준이다. 틀리면(EDT 가 나오면) 아래를 그대로 측정한다
 
 step "Pod 두 개 (서로 다른 노드)"
 owned_apply -f "$W11/manifests/bw-pods.yaml"
@@ -45,4 +44,3 @@ done
 kubectl -n kube-system exec "$agent" -c cilium-agent -- cilium-dbg endpoint list | grep "$cli" || true
 kubectl -n kube-system exec "$agent" -c cilium-agent -- cilium-dbg bpf bandwidth list
 kubectl exec bw-client -- iperf3 -c "$srv" -t 10
-# [예상 - 미검증] 두 번째가 10 Mbit/s 부근. 근거: 책 p240, 문서. 첫 측정이 10M 이하면 판정 보류

@@ -7,5 +7,3 @@ require_context
 step "control-plane 라벨"
 kubectl get node -o wide
 kubectl get node -l '!node-role.kubernetes.io/control-plane'
-# [예상 - 미검증] worker 2대가 후보다. 근거: 책 p117~p118 의 DoesNotExist. 단일 노드 k3s 를 전제한 블로그 예상(후보 없음)과 다르다
-# 이 결과는 nodeSelector 통과 여부일 뿐이다. interfaces 조건과 응답은 x1 에서 본다

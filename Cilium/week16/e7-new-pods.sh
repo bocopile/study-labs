@@ -19,5 +19,4 @@ date -u +%H:%M:%S
 cilium status --wait --wait-duration 5m
 kubectl -n "$NS" get pod -o wide
 kubectl -n "$NS" get events --sort-by=.lastTimestamp | grep -i "sandbox\|unable to connect" || echo "샌드박스 오류 이벤트 없음"
-# [예상 - 미검증] 에이전트 부재가 30초를 넘긴 Pod 만 FailedCreatePodSandBox('unable to connect to Cilium agent') 뒤 Running. 넘지 않으면 시작이 늦을 뿐이다(가설의 반증이 아니다)
 owned_delete --no-wait -n "$NS" pod "${pods[@]}"
