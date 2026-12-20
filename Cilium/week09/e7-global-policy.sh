@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # LAB-09-E7 (쓰기, 새 ID): 클러스터 라벨로 원격 Pod 를 고르는 정책의 허용과 차단. 선행: e5
 # red 의 nginx Deployment 를 지운다(Service 는 남는다). e5 를 다시 하면 돌아온다.
+# 순서: 2개 구성(CLUSTERS="red green")에서는 e8 을 먼저 한다. e8 의 상대가 red 라서 이 스크립트가 먼저 돌면 백엔드가 0이 된다.
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"

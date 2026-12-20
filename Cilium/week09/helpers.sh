@@ -2,15 +2,14 @@
 # CLUSTERS 로 클러스터 수를 줄인다. 예: CLUSTERS="red green" week09/up.sh
 CLUSTERS="${CLUSTERS:-red green blue}"
 W09="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$W09/guard.sh"
 
-# 현재 context 가 kind-red 이고 CLUSTERS 의 클러스터가 모두 있어야 한다.
+# 클러스터 이름 집합, 현재 context(kind-red), 클러스터별 context·생성 기록·Cilium 이름을 확인한다(guard.sh).
 # 다른 클러스터 명령은 context 를 바꾸지 않고 --context 로 지정한다.
 require_mesh() {
+  guard_names
   require_context red
-  local c
-  for c in $CLUSTERS; do
-    kind get clusters 2>/dev/null | grep -qx "$c" || die "클러스터 $c 가 없다 (week09/up.sh)"
-  done
+  guard_clusters
 }
 k() { local c="$1"; shift; kubectl --context "kind-$c" "$@"; }
 kn() { local c="$1"; shift; kubectl --context "kind-$c" -n kube-system "$@"; }

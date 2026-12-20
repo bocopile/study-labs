@@ -7,6 +7,14 @@ record "$0" "$@"
 require_mesh
 has green || die "green 이 필요하다"
 
+# 상대 풀의 백엔드 수
+count() { kn green exec ds/cilium -c cilium-agent -- cilium-dbg shell -- db/show backends | grep -c "$OPOOL" || true; }
+
+# 선행 확인: 끊기 전 백엔드가 0이면 관찰할 것이 없다. 설정을 바꾸기 전에 멈춘다.
+# 2개 구성(red green)에서 e7 이 먼저 돌았다면 red 의 nginx 가 지워져 여기서 멈춘다. e8 을 e7 보다 먼저 한다(블로그 순서). e5 를 다시 하면 돌아온다.
+before="$(count)"
+(( before > 0 )) || die "green 에서 $OTHER 백엔드가 0개다. e5 가 끝났는지, e7 이 $OTHER 의 nginx 를 지우지 않았는지 확인한다(e5 를 다시 하면 돌아온다)"
+
 restore() {
   step "복구"
   if [[ "${scaled:-false}" == true ]]; then
@@ -22,8 +30,6 @@ LAB_KUBE_CONTEXT=kind-green lab_change_helm cache-ttl cilium --context kind-gree
 restart_cilium green
 cilium --context kind-green clustermesh status --wait
 
-# 상대 풀의 백엔드 수
-count() { kn green exec ds/cilium -c cilium-agent -- cilium-dbg shell -- db/show backends | grep -c "$OPOOL" || true; }
 echo "끊기 전 $OTHER 백엔드: $(count)"
 
 step "$OTHER 의 apiserver 중지"

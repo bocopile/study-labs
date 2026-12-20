@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# 쓰기: 클러스터를 CLUSTERS 순서로 만들고 Cilium 을 설치한다(메시는 켜지 않는다). Cilium/ 에서 실행한다.
+# LAB-09-E0 (준비, 쓰기): 클러스터를 CLUSTERS 순서로 만들고 Cilium 을 설치한다(메시는 켜지 않는다). Cilium/ 에서 실행한다.
 # 한 클러스터를 만들 때마다 메모리를 출력한다. 모자라면 CLUSTERS="red green" 으로 줄이고 README 에 적는다.
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
 require_vm
+guard_names
 cd "$W09/.."
 
 mem() {
