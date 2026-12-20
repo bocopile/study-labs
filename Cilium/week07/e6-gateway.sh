@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# LAB-07-E6 (쓰기): Gateway, HTTPRoute 두 개, 조건 세 가지. 선행: e5
+# LAB-07-E6 (쓰기, 환경 B·D): Gateway, HTTPRoute 두 개, 조건 세 가지. 선행: e5
+# 주소 풀(e3 또는 e5)이 있어야 Gateway 가 주소를 받는다. L2 정책 lab-l2 도 여기서 적용한다.
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
+require_lab_ns
+require_pool
+require_gatewayclass
 
 step "적용"
 owned_apply -n "$NS" -f "$M/gateway.yaml"

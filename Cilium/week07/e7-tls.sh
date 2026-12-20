@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# LAB-07-E7 (쓰기): TLS Gateway. 인증서는 실행할 때 만들고 끝나면 파일을 지운다. 선행: e6
+# LAB-07-E7 (쓰기, 환경 B): TLS Gateway. 인증서는 실행할 때 만들고 끝나면 파일을 지운다. 선행: e6
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
+require_lab_ns
+require_gatewayclass
 
 command -v openssl >/dev/null || blocked "openssl 이 없다"
 tmp="$(mktemp -d)"

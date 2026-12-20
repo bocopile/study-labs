@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# LAB-07-E8 (쓰기): 50/50 weight 분포를 1000회로 센다. 선행: e6
+# LAB-07-E8 (쓰기, 환경 B·D): 50/50 weight 분포를 1000회로 센다. 선행: e6
+# echo 앱 매니페스트(Cilium v1.20.5 저장소)를 raw.githubusercontent.com 에서 받는다(환경 D). 앱은 Deployment/Service echo-1, echo-2 다.
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
+require_gateway
 
 step "echo 앱과 라우트"
 owned_apply -n "$NS" -f "https://raw.githubusercontent.com/cilium/cilium/v$CILIUM_VERSION/examples/kubernetes/gateway/echo-basic.yaml"

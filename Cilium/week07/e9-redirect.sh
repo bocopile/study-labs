@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# LAB-07-E9 (쓰기): 리다이렉트 상태 코드와 Location. 선행: e6
+# LAB-07-E9 (쓰기, 환경 B): 리다이렉트 상태 코드와 Location. 선행: e6. 본문 2편은 e10 다음에 실행한다.
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
+require_gateway
 
 owned_apply -n "$NS" -f "$M/redirect-route.yaml"
 accepted() { [[ "$(kubectl -n "$NS" get httproute redirect-demo -o jsonpath='{.status.parents[0].conditions[?(@.type=="Accepted")].status}')" == True ]]; }

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# LAB-07-E5 (쓰기): 선행 상태를 맞추고 Gateway API CRD 7종 설치 후 활성화한다. 선행: common/kind/up.sh week07
+# LAB-07-E5 (쓰기, 환경 B·D): 선행 상태를 맞추고 Gateway API CRD 7종 설치 후 활성화한다. 선행: common/kind/up.sh week07
+# CRD 는 raw.githubusercontent.com 에서 받는다(환경 D). CRD 와 Helm 값은 cleanup.sh 가 되돌리지 않고 common/kind/down.sh 로만 없어진다.
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 step "선행 상태 (앞 글 실습을 안 했어도 여기서 만든다)"
 ensure_app

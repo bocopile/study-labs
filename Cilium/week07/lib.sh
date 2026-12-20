@@ -1,9 +1,13 @@
 # 7주차 공통 함수. 각 스크립트가 source 한다.
 source "$(dirname "${BASH_SOURCE[0]}")/../common/kind/lib.sh"
+# common/kind/lib.sh는 소유자를 cilium-<폴더 이름>(cilium-week07)으로 정한다. 5주차와 같이 cilium-w<번호>로 통일한다
+LAB_OWNER=cilium-w07
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 M="$W/manifests"
 NS=w7
 NETSHOOT="nicolaka/netshoot:v0.14@sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2"
+
+source "$W/guard.sh"
 
 blocked() { echo "BLOCKED: $*" >&2; exit 3; }
 

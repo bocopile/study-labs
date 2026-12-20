@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# LAB-07-E2 (읽기 전용): Ingress 가 만든 객체와 이름. 선행: e1
+# LAB-07-E2 (읽기 전용, 환경 B): Ingress 가 만든 객체와 이름. 선행: e1
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
+require_ingress
 
 step "객체와 이름"
 kubectl -n "$NS" get ingress basic-ingress
