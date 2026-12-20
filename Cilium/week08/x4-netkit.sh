@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 블로그에 없는 책 시연 (파드 생성, 끝에서 삭제): netkit(책 p171~). 선행: common/kind/down.sh && common/kind/up.sh week08 kind.yaml values-netkit.yaml
+# LAB-08-X4 (파드 생성, 끝에서 삭제): netkit(책 p167~p169). 환경 B(kind 5노드, 새 클러스터). 선행: common/kind/down.sh && common/kind/up.sh week08 kind.yaml values-netkit.yaml
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b netkit
 
 require_kernel 6.8 CONFIG_NETKIT CONFIG_BPF_SYSCALL
 cilium config view | grep -E '^datapath-mode' | grep -q netkit \

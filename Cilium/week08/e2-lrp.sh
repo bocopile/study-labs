@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# LAB-08-E2 (쓰기, 끝에서 원복): LRP 전후의 service list 유형 열. 선행: e1
+# LAB-08-E2 (쓰기, 끝에서 원복): LRP 전후의 service list 유형 열. 환경 B(kind 5노드). 선행: common/kind/up.sh week08
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 revert() {
   owned_delete -f "$M/lrp-policy.yaml" -f "$M/lrp-app.yaml" || true
-  lab_restore_helm lrp
+  restore_values lrp
 }
 trap revert EXIT
 

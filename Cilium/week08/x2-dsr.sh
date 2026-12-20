@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 블로그에 없는 책 시연 (쓰기, 끝에서 원복): DSR 전후 백엔드가 보는 출발지 IP(책 p156~). 선행: common/kind/up.sh week08
+# LAB-08-X2 (쓰기, 끝에서 원복): DSR 전후 백엔드가 보는 출발지 IP(책 p156~). 환경 B(kind 5노드). 선행: common/kind/up.sh week08
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 require_kernel 5.10 CONFIG_BPF_SYSCALL
 revert() {
   owned_delete -n default -f "$M/dsr-app.yaml" || true
-  lab_restore_helm dsr
+  restore_values dsr
 }
 trap revert EXIT
 owned_apply -n default -f "$M/dsr-app.yaml"

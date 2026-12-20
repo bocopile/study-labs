@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
-# 블로그에 없는 책 시연 (쓰기, 끝에서 원복): BGP 로 광고한 LB IP 에서 두 노드의 Maglev 선택이 같은가(책 p165~). 선행: common/kind/up.sh week08
+# LAB-08-X3 (쓰기, 끝에서 원복): BGP 로 광고한 LB IP 에서 두 노드의 Maglev 선택이 같은가(책 p164~p167). 환경 B(kind 5노드)와 D(FRR 컨테이너, --privileged).
+# 선행: common/kind/up.sh week08, x1 이 만든 echo Deployment 가 없는 상태. 중간에 끊기면 week08/cleanup.sh
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 require_kernel 5.10 CONFIG_BPF_SYSCALL
 tmp="$(mktemp -d)"
 revert() {
   rm -rf "$tmp"
-  rm_container w8-frr; rm_container w8-client
+  rm_container w8-frr || true; rm_container w8-client || true
   owned_delete ciliumbgpclusterconfig frr || true
   owned_delete -n default -f "$M/maglev.yaml" || true
   restore_maglev_labels || echo "노드 라벨 복구 보류" >&2
-  lab_restore_helm maglev-bgp
+  restore_values maglev-bgp
 }
 trap revert EXIT
 
@@ -21,8 +22,9 @@ for node in kind-worker kind-worker2; do lab_change_metadata "$node-maglev" node
 for node in kind-worker3 kind-worker4; do lab_change_metadata "$node-bgp" node "$node" labels cilium-bgp-peering true; done
 set_values maglev-bgp --set loadBalancer.mode=dsr --set loadBalancer.algorithm=maglev --set bgpControlPlane.enabled=true
 n1="$(node_ip kind-worker3)"; n2="$(node_ip kind-worker4)"
-rm_container w8-frr; rm_container w8-client
-docker create --name w8-frr --label lab=cilium-w08 --network kind --privileged "$FRR_IMAGE" >/dev/null
+require_name_free w8-frr; require_name_free w8-client
+frr_id="$(docker create --name w8-frr --label lab=cilium-w08 --network kind --privileged "$FRR_IMAGE")"
+own_container w8-frr "$frr_id"
 docker start w8-frr >/dev/null
 frr_ip="$(node_ip w8-frr)"
 sed -e "s/FRR_IP/$frr_ip/; s/NEIGHBOR1/$n1/g; s/NEIGHBOR2/$n2/g" "$W/frr/frr.conf.template" > "$tmp/frr.conf"
@@ -59,7 +61,8 @@ docker exec w8-frr vtysh -c 'show bgp summary' -c 'show ip route bgp'
 status_line 'Backend Selection|Mode'
 
 step "같은 출발지 포트를 두 노드로 보낸다"
-docker run -d --name w8-client --label lab=cilium-w08 --network kind --cap-add NET_ADMIN "$NETSHOOT" sleep infinity >/dev/null
+client_id="$(docker run -d --name w8-client --label lab=cilium-w08 --network kind --cap-add NET_ADMIN "$NETSHOOT" sleep infinity)"
+own_container w8-client "$client_id"
 for port in 40001 40002 40003 40004 40005 40006 40007 40008; do
   line="port=$port"
   for hop in "$n1" "$n2"; do

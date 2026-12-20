@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-08-E1 (읽기 전용): 변경 전 기준값. 선행: common/kind/up.sh week08
+# LAB-08-E1 (읽기 전용): 변경 전 기준값. 환경 B(kind 5노드). 선행: common/kind/up.sh week08
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b read
 
 step "커널과 노드 NIC"
 uname -r

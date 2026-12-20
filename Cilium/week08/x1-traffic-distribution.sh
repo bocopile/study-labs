@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 블로그에 없는 책 시연 (쓰기, 끝에서 원복): Service Traffic Distribution(책 p147~p148). 선행: common/kind/up.sh week08
+# LAB-08-X1 (쓰기, 끝에서 원복): Service Traffic Distribution(책 p147~p148). 환경 B(kind 5노드). 선행: common/kind/up.sh week08
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 require_kernel 5.10 CONFIG_BPF_SYSCALL
 trap 'owned_delete -n default -f "$M/traffic-distribution.yaml"' EXIT
