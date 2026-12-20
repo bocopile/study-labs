@@ -1,0 +1,11 @@
+# LAB-04-E4 대조군: 파드 어노테이션이 없다. 네임스페이스 어노테이션(acme-pool)만 따른다.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: control
+  namespace: acme-corp
+spec:
+  terminationGracePeriodSeconds: 5
+  containers:
+    - name: nginx
+      image: nginx

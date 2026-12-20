@@ -1,0 +1,13 @@
+# LAB-04-E4 실험군: 대조군과 다른 점은 파드 어노테이션 하나뿐이다.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: override
+  namespace: acme-corp
+  annotations:
+    ipam.cilium.io/ip-pool: foobar-pool
+spec:
+  terminationGracePeriodSeconds: 5
+  containers:
+    - name: nginx
+      image: nginx

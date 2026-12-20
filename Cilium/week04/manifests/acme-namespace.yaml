@@ -1,0 +1,7 @@
+# LAB-04-E3, E4: 네임스페이스 어노테이션으로 acme-pool을 고른다. 이 네임스페이스는 이 실습 전용이다.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: acme-corp
+  annotations:
+    ipam.cilium.io/ip-pool: acme-pool
