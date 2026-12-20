@@ -15,3 +15,11 @@ set_wireguard() {
     kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s &&
     cilium status --wait
 }
+
+# 공유 로그용 요약. 공개키는 앞 6자만 남기고 endpoint 와 allowed-ips 는 개수만 낸다. 개인키 필드는 읽지 않는다.
+# 입력은 peers 객체의 배열이다.
+WG_PEER_JQ='sort_by(."public-key") | to_entries | map({peer: .key, "public-key": ((.value."public-key" // "")[0:6] + "…"), "allowed-ips-count": ((.value."allowed-ips" // []) | length), "last-handshake-time": .value."last-handshake-time", "transfer-tx": .value."transfer-tx", "transfer-rx": .value."transfer-rx"})'
+# 입력은 interfaces 객체의 배열이다.
+WG_IFACE_JQ='.[] | {name, "listen-port": ."listen-port", "peer-count": ."peer-count", "public-key": ((."public-key" // "")[0:6] + "…"), peers: ((.peers // []) | '"$WG_PEER_JQ"')}'
+# 상태 줄의 Pubkey 값을 앞 6자만 남긴다. 줄 형식이 다르면 그대로 나가므로 공유 전에 직접 본다.
+mask_pubkey() { sed -E 's/(Pubkey: ?[A-Za-z0-9+\/]{6})[A-Za-z0-9+\/=]*/\1…/'; }

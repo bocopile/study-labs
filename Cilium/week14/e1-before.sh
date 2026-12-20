@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# LAB-14-E1 (읽기 전용): 켜기 전 커널과 장치. 선행: common/kind/up.sh week14
-source "$(dirname "$0")/../common/kind/lib.sh"
-source "$(dirname "$0")/helpers.sh"
+# LAB-14-E1 (읽기 전용, 환경 B): 켜기 전 커널과 장치. 선행: common/kind/up.sh week14
+source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 step "커널과 모듈 (kind 노드는 VM 커널을 함께 쓴다)"
 uname -r
