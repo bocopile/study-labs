@@ -22,13 +22,12 @@ E1은 3주차의 `cilium-lab`을 그대로 쓴다. 꺼져 있으면 `limactl sta
 E2~E4는 Cilium 설치 값(노드 PodCIDR 크기, IPAM 모드)을 바꾸므로 **기본 `cilium-lab`에서 실행하지 않는다.** 설치 값은 설치 뒤에 바꿀 수 없어서(풀 마스크 변경 불가, 모드 변경은 새 클러스터 권장) 별도 VM을 만든다. E2는 아래 VM이 필요하다.
 
 ```bash
-limactl list                      # 같은 이름이 있으면 멈추고 무엇인지 확인한다. 스크립트는 VM을 지우지 않는다
-limactl stop cilium-lab           # 메모리 때문에 끈다. 이미 꺼져 있으면 건너뛴다
-limactl start --name=cilium-lab-ipam29 --tty=false --param installCilium=false Cilium/vm/cilium-lab.yaml
+limactl list                                  # 같은 이름이 있으면 스크립트가 멈춘다. 스크립트는 VM을 지우지 않는다
+bash Cilium/vm/create-vm.sh ipam29            # 켜져 있는 다른 cilium-lab* VM은 멈추고(메모리) installCilium=false 로 만든다
 limactl shell cilium-lab-ipam29
 ```
 
-E3와 E4는 같은 방법으로 `cilium-lab-mpool`을 만든다. E6, E8, E9(오퍼레이터와 에이전트를 멈추는 실험 포함)는 설치 값을 바꾸지 않으므로 `--param installCilium=false` 없이 `limactl start --name=cilium-lab-fault --tty=false Cilium/vm/cilium-lab.yaml`로 만든다. `cilium-lab-fault`는 사용자가 2026-12-20에 처음 만들었다. 그 VM에서 `e6-pod-release.sh`가 `daemonsets.apps "cilium" not found`로 멈췄고(Cilium이 설치되지 않았거나 설치가 끝나지 않은 VM), 그래서 가드에 Cilium 설치 여부 검사를 추가했다(아래 가드 절). E2 VM은 E3 전에 `limactl delete -f cilium-lab-ipam29`로 지운다(VM 안의 상태와 증적이 함께 없어진다). clone 위치가 `~/IdeaProjects/study-labs`가 아니면 [기본 환경 안내](../common/README.md)의 마운트 옵션을 함께 준다.
+E3와 E4는 `bash Cilium/vm/create-vm.sh mpool`로 `cilium-lab-mpool`을 만든다. E6, E8, E9(오퍼레이터와 에이전트를 멈추는 실험 포함)는 설치 값을 바꾸지 않으므로 `bash Cilium/vm/create-vm.sh fault`로 만든다(`installCilium=false`를 주지 않아 Cilium까지 설치된다). 스크립트는 `limactl start --name=<이름> --tty=false [--param installCilium=false] Cilium/vm/cilium-lab.yaml`을 감싼 것이다(Mac에서 실행, VM 안에서는 쓰지 않는다). `cilium-lab-fault`는 사용자가 2026-12-20에 처음 만들었다. 그 VM에서 `e6-pod-release.sh`가 `daemonsets.apps "cilium" not found`로 멈췄고(Cilium이 설치되지 않았거나 설치가 끝나지 않은 VM), 그래서 가드에 Cilium 설치 여부 검사를 추가했다(아래 가드 절). E2 VM은 E3 전에 `limactl delete -f cilium-lab-ipam29`로 지운다(VM 안의 상태와 증적이 함께 없어진다). clone 위치가 `~/IdeaProjects/study-labs`가 아니면 [기본 환경 안내](../common/README.md)의 마운트 옵션을 함께 준다.
 
 가드는 스크립트 안에 있다.
 
