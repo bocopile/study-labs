@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-12-E6. 실습 리소스는 어떻게 정리하나?
+# LAB-12-E6. 실습 리소스는 어떻게 정리하나? (환경 A, 삭제. 소유 표시 cilium-w12와 라벨 study-lab=cilium-w12가 모두 맞고 UID가 같은 w12-lab만 지운다. w12-id-lab은 E7 --cleanup)
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
 require_context

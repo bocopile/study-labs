@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E8 (쓰기, 책 p244~254): 한 규칙 안의 문장은 AND 다. 선행: common/kind/up.sh week12/extra
+# LAB-12-E8 (환경 B, 쓰기, 책 p244~254): 한 규칙 안의 문장은 AND 다. 선행: common/kind/up.sh week12/extra
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_env
 
 step "책의 webserver(3 replica)와 클라이언트"
 ensure_ns "$NS_BOOK"; ensure_ns "$NS_METRICS"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 무효한 조합은 `VALID`에 어떻게 보이나? (두 실습의 공통 정리)
+# LAB-12B-E3. 2편 두 실습(LAB-12B-E1, E2)의 공통 정리 (환경 A, 삭제: 소유 표시가 있는 정책 w12-hyphen, w12-invalid. test Pod 라벨은 기록된 원래 값과 Pod UID가 맞을 때만 되돌린다)
 source "$(dirname "$0")/../lib-week.sh"
 record "$0" "$@"
 require_context

@@ -1,8 +1,10 @@
-# 12주차 단일 노드 실습과 2편에서 source 한다.
+# 12주차 단일 노드 실습(환경 A, cilium-lab)과 2편에서 source 한다. kind 확장(week12/extra)은 extra/lib-week.sh를 쓴다.
 source "$(dirname "${BASH_SOURCE[0]}")/../common/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/guard.sh"
 LAB_OWNER=cilium-w12
 NS_LAB=w12-lab
 NS_ID=w12-id-lab
+evidence_notice
 
 create_lab_namespace() {
   local ns="$1" owner="$2" existing
@@ -25,6 +27,7 @@ delete_lab_namespace() {
 }
 
 require_setup() {
+  require_agent
   owned_require ns "$NS_LAB" || die "E1을 먼저 끝낸다"
   local ready
   ready="$(lab_kube get ns "$NS_LAB" -o jsonpath='{.metadata.annotations.study-labs\.dev/w12-ready}')"

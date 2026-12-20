@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E15 (쓰기, 책 p249~250, p261~263): 섞을 수 없는 문장, ServiceAccount 선택. 선행: e8
+# LAB-12-E15 (환경 B, 쓰기, 책 p249~250, p261~263): 섞을 수 없는 문장, ServiceAccount 선택. 선행: e8
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 owned_delete -n "$NS_BOOK" cnp
 
 step "toEndpoints 와 toEntities 를 한 규칙에"

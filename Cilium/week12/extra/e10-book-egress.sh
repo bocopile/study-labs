@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E10 (쓰기, 책 p246~248): egress default deny, 응답은 통과, enableDefaultDeny. 선행: e8
+# LAB-12-E10 (환경 B, 쓰기, 책 p246~248): egress default deny, 응답은 통과, enableDefaultDeny. 선행: e8
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 owned_delete -n "$NS_BOOK" cnp
 pod="$(kubectl -n "$NS_BOOK" get pod -l app.kubernetes.io/name=webserver -o jsonpath='{.items[0].metadata.name}')"
 ip="$(kubectl -n "$NS_BOOK" get pod "$pod" -o jsonpath='{.status.podIP}')"

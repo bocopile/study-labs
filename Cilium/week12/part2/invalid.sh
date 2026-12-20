@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 무효한 조합은 `VALID`에 어떻게 보이나?
+# LAB-12B-E2. 무효한 조합은 `VALID`에 어떻게 보이나? (환경 A, 쓰기: CiliumNetworkPolicy w12-invalid. 선행: LAB-12-E1. 선택자에 맞는 Pod가 없어야 한다)
 source "$(dirname "$0")/../lib-week.sh"
 record "$0" "$@"
 require_context
@@ -26,4 +26,12 @@ spec:
 EOF
 sleep 5
 lab_kube -n "$NS_LAB" get cnp w12-invalid
-lab_kube -n "$NS_LAB" get cnp w12-invalid -o jsonpath='{.status.conditions[?(@.type=="Valid")].message}{"\n"}'
+valid="$(lab_kube -n "$NS_LAB" get cnp w12-invalid -o jsonpath='{.status.conditions[?(@.type=="Valid")].status}')"
+message="$(lab_kube -n "$NS_LAB" get cnp w12-invalid -o jsonpath='{.status.conditions[?(@.type=="Valid")].message}')"
+echo "OBSERVED: Valid=${valid:-없음} message=${message:-없음}"
+echo "EXPECTED(책 p261과 소스 읽기, 실행 결과 아님): Valid=False, 메시지에 'combining ... is not supported yet' 형식의 문구"
+if [[ "$valid" == False && "$message" == *combining* ]]; then
+  echo "판정: Valid=False이고 메시지에 combining이 있다"
+else
+  echo "판정 보류: 아직 operator가 검증하지 않았거나 문구가 다르다. 위 출력을 직접 읽고 몇 초 뒤 다시 실행한다"
+fi

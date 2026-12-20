@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E13 (쓰기, 책 p263~264): toCIDR, 그리고 CIDR 은 Pod IP 에 적용되지 않는다. 선행: e8. 외부 접속 필요
+# LAB-12-E13 (환경 B, 쓰기, 책 p263~264): toCIDR, 그리고 CIDR 은 Pod IP 에 적용되지 않는다. 선행: e8. 외부 접속 필요
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 owned_delete -n "$NS_BOOK" cnp
 ip="$(kubectl -n "$NS_BOOK" get pod -l app.kubernetes.io/name=webserver -o jsonpath='{.items[0].status.podIP}')"
 

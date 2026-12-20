@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-12-E5. 9113 요청이 drop 이벤트로 보이는가?
+# LAB-12-E5. 9113 요청이 drop 이벤트로 보이는가? (환경 A, 요청 1건을 보낸다. 선행: E1, E2 정책)
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
 require_context

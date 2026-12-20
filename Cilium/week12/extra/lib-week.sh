@@ -1,10 +1,13 @@
 # 12주차 스크립트가 source 한다. common/kind/lib.sh 위에 이 주차에서만 쓰는 함수를 얹는다.
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/kind/lib.sh"
-LAB_OWNER=cilium-week12
+# common/kind/lib.sh는 소유자를 cilium-<폴더 이름>으로 정한다. 5주차와 같이 cilium-w<번호>로 통일한다(본편 k3s 실습과 같은 값, 클러스터가 달라 겹치지 않는다)
+LAB_OWNER=cilium-w12
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 M="$W/manifests"
 NS_BOOK=w12-book; NS_METRICS=metrics
 TABLE_FAIL=0
+source "$W/guard.sh"
+evidence_notice
 
 # 네임스페이스도 생성 시 소유권을 기록한다.
 ensure_ns() { owned_namespace "$1"; }

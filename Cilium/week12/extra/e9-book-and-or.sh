@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E9 (쓰기, 책 p254~256): 규칙은 OR, 문장은 AND. '-' 하나의 차이. 선행: e8
+# LAB-12-E9 (환경 B, 쓰기, 책 p254~256): 규칙은 OR, 문장은 AND. '-' 하나의 차이. 선행: e8
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 m="http://webserver-metrics:9113/metrics"
 mm="http://webserver-metrics.$NS_BOOK:9113/metrics"
 w="http://webserver.$NS_BOOK"

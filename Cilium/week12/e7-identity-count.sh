@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-12-E7. 라벨 값만 다른 Pod를 늘리면 identity가 늘어나는가?
+# LAB-12-E7. 라벨 값만 다른 Pod를 늘리면 identity가 늘어나는가? (환경 A, 쓰기: w12-id-lab 네임스페이스와 Pod 4개. 정리는 --cleanup)
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
 require_context
@@ -8,6 +8,7 @@ count() { lab_kube get ciliumidentity -l "$selector" -o json | jq -e '.items | l
 
 observe() {
   local mode before after_three after_four
+  require_agent
   mode="$(lab_kube -n kube-system get cm cilium-config -o jsonpath='{.data.identity-allocation-mode}')"
   [[ "$mode" == crd ]] || die "identityAllocationMode=crd가 필요하다"
   create_lab_namespace "$NS_ID" cilium-w12-id

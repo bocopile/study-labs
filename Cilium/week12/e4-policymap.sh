@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-12-E4. 정책 맵에서 8080과 9113 항목을 읽을 수 있는가?
+# LAB-12-E4. 정책 맵에서 8080과 9113 항목을 읽을 수 있는가? (환경 A, 읽기 전용. 선행: E1, E2 정책)
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
 require_context

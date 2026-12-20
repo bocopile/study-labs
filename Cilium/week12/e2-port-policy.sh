@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-12-E2. 8080만 허용한 정책에서 9113이 응답 없이 끊기는가?
+# LAB-12-E2. 8080만 허용한 정책에서 9113이 응답 없이 끊기는가? (환경 A, 쓰기: CiliumNetworkPolicy webserver-8080-only. 선행: E1)
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
 require_context

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E12 (쓰기, kube-system 의 CoreDNS 정책과 클러스터 전체 deny, 책 p258~261, p265). 선행: e8
+# LAB-12-E12 (환경 B, 쓰기, kube-system 의 CoreDNS 정책과 클러스터 전체 deny, 책 p258~261, p265). 선행: e8
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 cleanup() {
   owned_delete -n kube-system cnp coredns
   owned_delete ccnp kube-api-deny

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# LAB-12-E14 (쓰기, 책 p265~266): deny 는 allow 보다 우선한다. 선행: e8
+# LAB-12-E14 (환경 B, 쓰기, 책 p265~266): deny 는 allow 보다 우선한다. 선행: e8
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 owned_delete -n "$NS_BOOK" cnp
 
 step "allow(test -> 8080)만"

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# LAB-12-E11 (쓰기, 클러스터 전체 정책, 책 p257~258). 선행: e8
+# LAB-12-E11 (환경 B, 쓰기, 클러스터 전체 정책, 책 p257~258). 선행: e8
 # 책 저장소의 clusterwide-metrics.yaml(enableDefaultDeny 없음)은 모든 endpoint 를 잠그므로 적용하지 않는다.
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_book_base
 trap 'owned_delete ccnp clusterwide-metrics' EXIT
 mm="http://webserver-metrics.$NS_BOOK:9113/metrics"
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-12-E3. identity와 IP cache 항목이 서로 맞는가?
+# LAB-12-E3. identity와 IP cache 항목이 서로 맞는가? (환경 A, 읽기 전용. 선행: E1)
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
 require_context
