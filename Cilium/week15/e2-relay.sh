@@ -2,7 +2,7 @@
 # LAB-15-E2 (쓰기: Relay 를 켠다). 선행: common/kind/up.sh week15. 끄기는 cleanup.sh
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_env_b
 
 step "켜기 전"
 cilium status
