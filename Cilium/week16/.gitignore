@@ -1,0 +1,4 @@
+# sysdump 와 캡처 파일은 노드·Pod 이름, Helm 값, Hubble 플로우를 담을 수 있다. 저장소에 넣지 않는다
+cilium-sysdump-*.zip
+*.pcap
+*.pcapng
