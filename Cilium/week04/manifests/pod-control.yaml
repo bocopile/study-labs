@@ -8,4 +8,4 @@ spec:
   terminationGracePeriodSeconds: 5
   containers:
     - name: nginx
-      image: nginx
+      image: nginx:1.27.5

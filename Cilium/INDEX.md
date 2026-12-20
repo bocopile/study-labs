@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | 2 | A | 있음(e3) | week02/README.md |
 | 3 | A, 확장은 kind(단일 클러스터, `week03/extra`) | 있음 | week03/README.md |
-| 4 | A(E1), E(E2~E4 목표) | 있음(e1) | week04/README.md |
+| 4 | A(E1, E7, E10, E11), E(E2~E4, E6, E8, E9: `cilium-lab-ipam29`, `cilium-lab-mpool`, `cilium-lab-fault` 일회용 VM) | 있음(e1~e4, e6~e11, 지시서 LAB 01~10 대응) | week04/README.md |
 | 5 | A(E1~E6, E8), B(kind 3노드, E7·E9, `week05/extra`) | 있음(e1~e6, e8, extra e7·e9) | week05/README.md, LABS.md |
 | 6 | A(E1~E8, 06B-E1), E(E9, E10, 06B-E2). 목표였던 B(원격 노드 백엔드)는 이 폴더에 없다 | 있음(e1~e4, e9, e10, cleanup, part2/) | week06/README.md, LABS.md |
 | 7 | B, D | 있음(e1~e10, x1, 가드 guard.sh, 정리 cleanup.sh) | week07/README.md, kind.yaml |

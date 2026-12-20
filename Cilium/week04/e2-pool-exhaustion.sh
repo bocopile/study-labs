@@ -23,12 +23,11 @@ failed_names() {
     select(.reason == "FailedCreatePodSandBox" and (.message | test("unable to allocate IP"; "i"))) |
     .involvedObject.name' | sort -u
 }
-ipam_line() { local n m c; read -r n m c <<<"$(agent_ipam)" || die "IPAM 줄을 읽지 못했다"; echo "$n $m $c"; }
 scale_to() { owned_require -n "$NS" deployment "$APP" && lab_kube -n "$NS" scale deployment "$APP" --replicas="$1"; }
 
 step "기준선(변수를 바꾸기 전): 에이전트의 IPv4 줄"
-read -r n0 m cidr <<<"$(ipam_line)"
-[[ "$n0" =~ ^[0-9]+$ && "$m" =~ ^[0-9]+$ ]] || die "IPAM 줄의 n/m을 읽지 못했다"
+line="$(ipam_line)" || die "IPAM 줄의 n/m을 읽지 못했다(cluster-pool, kubernetes 모드의 에이전트가 있어야 한다)"
+read -r n0 m cidr <<<"$line"
 free=$(( m - n0 ))
 echo "OBSERVED: IPv4: $n0/$m allocated from $cidr  (n0=점유 중인 칸, m=할당기 분모)"
 echo "EXPECTED(계산, 실행 결과 아님): nginx에 남는 칸 = m - n0 = $free. 총 주소 수가 아니라 이 값이 상한이다"
@@ -44,7 +43,7 @@ step "대조군: 복제본 1개(여유 안에 든다)"
 owned_namespace "$NS"
 owned_apply -n "$NS" -f "$M/nginx-ipam.yaml"
 lab_kube -n "$NS" rollout status deployment/$APP --timeout=180s
-echo "OBSERVED: IP를 받은 파드 $(with_ip)개, IPAM $(ipam_line)"
+echo "OBSERVED: IP를 받은 파드 $(with_ip)개, IPAM $(ipam_line || echo 읽지-못함)"
 
 step "변수 1개를 바꾼다: 복제본 1 -> $REPLICAS (다른 값은 그대로)"
 scale_to "$REPLICAS"
@@ -54,17 +53,17 @@ step "관찰: 20초 간격 스냅샷 두 번(ContainerCreating은 이미지를 �
 for snap in 1 2; do
   echo "--- 스냅샷 $snap"
   lab_kube -n "$NS" get pods -o wide
-  echo "IP를 받은 파드: $(with_ip) / 요청 $REPLICAS, IPAM: $(ipam_line)"
+  echo "IP를 받은 파드: $(with_ip) / 요청 $REPLICAS, IPAM: $(ipam_line || echo 읽지-못함)"
   [[ "$snap" == 2 ]] || sleep 20
 done
 echo "--- 이벤트(최근 15줄)"
 lab_kube -n "$NS" get events --sort-by=.lastTimestamp | tail -n 15
 echo "--- 샌드박스 생성 실패 메시지(중복 제거)"
-lab_kube -n "$NS" get events -o json | jq -r '.items[] | select(.reason == "FailedCreatePodSandBox") | .message' | sort -u | cut -c1-240 | head -n 5
+lab_kube -n "$NS" get events -o json | jq -r '.items[] | select(.reason == "FailedCreatePodSandBox") | .message' | sort -u | cut -c1-240 | awk 'NR<=5'
 
 step "판정 근거"
-read -r n1 m1 _ <<<"$(ipam_line)"
-[[ "$n1" =~ ^[0-9]+$ && "$m1" =~ ^[0-9]+$ ]] || die "IPAM 줄의 n/m을 읽지 못했다"
+line="$(ipam_line)" || die "IPAM 줄의 n/m을 읽지 못했다"
+read -r n1 m1 _ <<<"$line"
 got="$(with_ip)"
 want=$(( REPLICAS < free ? REPLICAS : free ))
 stuck="$(stuck_names)"
@@ -87,12 +86,13 @@ echo "전: IPAM $n1/$m1, 점유 목록"
 lab_kube -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status --all-addresses | sed -n '/Allocated addresses/,$p'
 scale_to 0
 lab_kube -n "$NS" wait --for=delete pod -l "app.kubernetes.io/name=$APP" --timeout=180s || true
+n2=-1
 for _ in $(seq 1 18); do
-  read -r n2 _ _ <<<"$(ipam_line)"
+  n2="$(ipam_n)" || n2=-1   # 읽지 못한 회차는 -1(미확인)로 두고 다시 읽는다
   (( n2 == n0 )) && break
   sleep 5
 done
-echo "후: IPAM $n2/$m1, 점유 목록"
+echo "후: IPAM $([[ $n2 -ge 0 ]] && echo "$n2" || echo 읽지-못함)/$m1, 점유 목록"
 lab_kube -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status --all-addresses | sed -n '/Allocated addresses/,$p'
 echo "EXPECTED(계산): 후의 n은 기준선 n0=$n0 으로 돌아온다"
 (( n2 == n0 )) && echo "판정: 반환 확인. $n1 -> $n2" || echo "판정: 아직 n=$n2 (n0=$n0). 90초 안에 돌아오지 않았다. 몇 분 뒤 다시 읽고 에이전트 로그를 본다"

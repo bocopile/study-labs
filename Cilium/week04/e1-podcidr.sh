@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# LAB-04-E1. 이 VM의 PodCIDR는 어느 객체에 적혀 있나?
+# LAB-04-E1 (지시서 LAB 01, 02). 이 VM의 IPAM 모드와 PodCIDR는 어느 객체에 적혀 있나?
 source "$(dirname "$0")/../common/lib.sh"
+[[ "$(hostname -s)" == lima-* ]] || die "Lima VM 안에서 실행한다"
 record "$0" "$@"
 require_context
 
+# LAB 01 명령 목적: 이 클러스터의 IPAM 모드를 설정 맵에서 읽는다
+kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.ipam}{"\n"}'
+# LAB 02 명령 목적: Node와 CiliumNode의 PodCIDR를 나란히 본다(필드가 다른 객체)
+kubectl get nodes -o custom-columns='NODE:.metadata.name,CIDR:.spec.podCIDR,CIDRS:.spec.podCIDRs'
+kubectl get ciliumnodes -o custom-columns='NODE:.metadata.name,CIDR:.spec.ipam.podCIDRs'
 # 명령 목적: 풀 설정이 어디 적혀 있는지 본다
 cilium config view | grep -E 'ipam|cluster-pool'
 # 명령 목적: 노드별 블록이 적힌 객체를 본다

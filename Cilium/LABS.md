@@ -12,12 +12,18 @@
 | LAB-03-E4 | k3s | E3 | [week03/e4-policy.sh](week03/e4-policy.sh) | 3주차 재작성판(미커밋) | NOT RUN |
 | LAB-03-E5 | k3s | E4 | [week03/e5-hubble.sh](week03/e5-hubble.sh) | 3주차 재작성판(미커밋) | NOT RUN |
 | LAB-03-E6 | k3s | E3~E5 | [week03/cleanup.sh](week03/cleanup.sh) | 3주차 재작성판(미커밋) | NOT RUN |
-| LAB-04-E1 | k3s | 기본 VM | [week04/e1-podcidr.sh](week04/e1-podcidr.sh) | `9bed3cf` | NOT RUN |
+| LAB-04-E1 | k3s | 기본 VM(지시서 LAB 01, 02) | [week04/e1-podcidr.sh](week04/e1-podcidr.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
 | LAB-04-W | 없음(계산만) | 없음 | [week04/cidr-worksheet.sh](week04/cidr-worksheet.sh) | 4주차 개편판(미커밋) | STATIC ONLY |
 | LAB-04-E2 | k3s | 일회용 VM `cilium-lab-ipam29`(`installCilium=false`), 기본 VM은 대조군만 | [week04/e2-install-small-pool.sh](week04/e2-install-small-pool.sh), [week04/e2-pool-exhaustion.sh](week04/e2-pool-exhaustion.sh) | 4주차 개편판(미커밋) | NOT RUN |
 | LAB-04-E3 | k3s | 일회용 VM `cilium-lab-mpool`(`installCilium=false`) | [week04/e3-install-multipool.sh](week04/e3-install-multipool.sh), [week04/e3-multipool-needed.sh](week04/e3-multipool-needed.sh) | 4주차 개편판(미커밋) | NOT RUN |
 | LAB-04-E4 | k3s | 일회용 VM `cilium-lab-mpool`, E3 설치 | [week04/e4-annotation-override.sh](week04/e4-annotation-override.sh) | 4주차 개편판(미커밋) | NOT RUN |
-| LAB-04-E5 | k3s | 세 VM 모두 | [week04/cleanup.sh](week04/cleanup.sh) | 4주차 개편판(미커밋) | NOT RUN |
+| LAB-04-E5 | k3s | 격리 VM과 기본 VM(노드 수 무관). E8/E9 복구 기록이 있으면 UID 확인 뒤 먼저 복구 | [week04/cleanup.sh](week04/cleanup.sh) | 4주차 개편판(미커밋) | NOT RUN |
+| LAB-04-E6 | k3s | 일회용 VM `cilium-lab-fault`(기본 설치 값, 만든 적 없음) | [week04/e6-pod-release.sh](week04/e6-pod-release.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
+| LAB-04-E7 | k3s | 서버 노드 VM, Worker는 사용자가 추가(읽기 전용 골격) | [week04/e7-worker-cidr.sh](week04/e7-worker-cidr.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
+| LAB-04-E8 | k3s | 일회용 VM `cilium-lab-fault`. 오퍼레이터 복제본과 UID를 상태 파일에 기록하고 `--restore`로 복구 | [week04/e8-operator-down.sh](week04/e8-operator-down.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
+| LAB-04-E9 | k3s | 일회용 VM `cilium-lab-fault`. DaemonSet nodeSelector와 UID를 상태 파일에 기록하고 `--restore`로 복구 | [week04/e9-agent-down.sh](week04/e9-agent-down.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
+| LAB-04-E10 | k3s | 격리 VM(읽기 전용, Cilium 자신의 인터페이스는 비교에서 제외) | [week04/e10-cidr-conflict.sh](week04/e10-cidr-conflict.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
+| LAB-04-E11 | k3s | 격리 VM(읽기 전용, 노드 1대 전제) | [week04/e11-monitoring.sh](week04/e11-monitoring.sh) | 4주차 IPAM 보강판(미커밋) | NOT RUN |
 | LAB-09-E0 | kind 3클러스터 red·green·blue(`cilium-book`, 환경 C), 클러스터당 3노드 | 다른 주차 클러스터 삭제, 메모리 24GiB VM | [week09/up.sh](week09/up.sh) | 9주차 개편판(미커밋) | NOT RUN |
 | LAB-09-E1 | kind 3클러스터 red·green·blue(`cilium-book`, 환경 C) | E0 | [week09/e1-identity.sh](week09/e1-identity.sh) | 9주차 개편판(미커밋) | NOT RUN |
 | LAB-09-E2 | kind 3클러스터 red·green·blue(`cilium-book`, 환경 C) | E0 | [week09/e2-mesh-defaults.sh](week09/e2-mesh-defaults.sh) | 9주차 개편판(미커밋) | NOT RUN |

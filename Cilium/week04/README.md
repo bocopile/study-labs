@@ -8,9 +8,10 @@
 | --- | --- |
 | Cilium | 1.20.5 (`CILIUM_VERSION`, 책은 v1.18 기준) |
 | Kubernetes | k3s v1.36.7+k3s1, 노드 1대(Kubernetes v1.36.7). `common/lib.sh`의 `LAB_K3S_VERSION`과 `vm/cilium-lab.yaml`이 같은 값을 쓴다 |
-| VM | E1은 기본 `cilium-lab`. E2는 `cilium-lab-ipam29`, E3와 E4는 `cilium-lab-mpool`(일회용, `installCilium=false`로 생성) |
+| VM | E1은 기본 `cilium-lab`. E2는 `cilium-lab-ipam29`, E3와 E4는 `cilium-lab-mpool`(일회용, `installCilium=false`로 생성). E6, E8, E9는 `cilium-lab-fault`(기본 설치 값 그대로 새로 만든 일회용 VM, 2026-12-20 추가). E7, E10, E11은 읽기 전용이라 격리 VM 어디서든 쓴다. E10, E11, cleanup은 노드 수를 보지 않지만 E11이 읽는 에이전트 줄은 `ds/cilium`이 고른 파드 하나의 값이라 노드가 한 대일 때만 해석이 분명하다 |
 | 호스트 | Apple Silicon Mac, Lima 2.x. VM마다 메모리 8GiB를 쓰므로 한 번에 하나만 켠다 |
-| 증적 | VM의 `$HOME/cilium-lab-evidence/`. `LAB_EVIDENCE_DIR`로 VM 안의 다른 절대 경로를 줄 수 있다 |
+| 증적 | VM의 `$HOME/cilium-lab-evidence/`. `LAB_EVIDENCE_DIR`로 VM 안의 다른 절대 경로를 줄 수 있다. 로그에는 호스트 이름, 홈 경로, IP, MAC이 남으므로 공유 전에 `bash week12/redact.sh < "$HOME/cilium-lab-evidence/<로그 파일>" > "$HOME/shared.txt"`로 마스킹한다(사용법과 한계는 [week12/README.md](../week12/README.md), 이 주차 로그로는 실행해 본 적 없음) |
+| 이미지 | nginx는 `nginx:1.27.5`로 고정했다(매니페스트와 E6, E8, E9의 `NGINX_IMAGE` 변수). 태그가 이 VM에서 내려받아지는지는 확인하지 못했다(미검증). 이미지를 받는 시간이 `ContainerCreating`에 섞이지 않게 실험 전에 `sudo k3s crictl pull nginx:1.27.5`로 미리 받아 두는 것을 권한다(명령도 미검증) |
 
 [3주차](../week03/README.md)에서 기본 VM을 만든 상태에서 시작한다. 블로그 본문에서 인용한 Kubernetes 소스(v1.34.0, v1.37.2)와 실습 VM의 Kubernetes(v1.36.7)는 버전이 다르다. 확인한 범위는 블로그와 자료 대장에 적었다.
 
@@ -27,16 +28,35 @@ limactl start --name=cilium-lab-ipam29 --tty=false --param installCilium=false C
 limactl shell cilium-lab-ipam29
 ```
 
-E3와 E4는 같은 방법으로 `cilium-lab-mpool`을 만든다. E2 VM은 E3 전에 `limactl delete -f cilium-lab-ipam29`로 지운다(VM 안의 상태와 증적이 함께 없어진다). clone 위치가 `~/IdeaProjects/study-labs`가 아니면 [기본 환경 안내](../common/README.md)의 마운트 옵션을 함께 준다.
+E3와 E4는 같은 방법으로 `cilium-lab-mpool`을 만든다. E6, E8, E9(오퍼레이터와 에이전트를 멈추는 실험 포함)는 설치 값을 바꾸지 않으므로 `--param installCilium=false` 없이 `limactl start --name=cilium-lab-fault --tty=false Cilium/vm/cilium-lab.yaml`로 만든다. 이 이름으로 VM을 만들어 본 적은 없다(미검증). E2 VM은 E3 전에 `limactl delete -f cilium-lab-ipam29`로 지운다(VM 안의 상태와 증적이 함께 없어진다). clone 위치가 `~/IdeaProjects/study-labs`가 아니면 [기본 환경 안내](../common/README.md)의 마운트 옵션을 함께 준다.
 
 가드는 스크립트 안에 있다.
 
 - `week04/guard.sh`의 `require_isolated_context`가 호스트 이름(`lima-cilium-lab-ipam29`, `lima-cilium-lab-mpool`), kubeconfig, context, 단일 노드와 k3s 버전을 확인한다. 이름이 다르면 실행을 거부한다.
-- 기본 `cilium-lab`(`lima-cilium-lab`)에서는 설치 스크립트(`e2-install-small-pool.sh`, `e3-install-multipool.sh`)와 E3, E4가 항상 거부된다.
+- 기본 `cilium-lab`(`lima-cilium-lab`)에서는 설치 스크립트(`e2-install-small-pool.sh`, `e3-install-multipool.sh`)와 E3, E4, E8, E9가 항상 거부된다.
+- `require_cluster_pool_vm`(E6, E8, E9)은 `lima-cilium-lab-fault`와 `lima-cilium-lab-ipam29`만 받고, E6은 기본 VM을 `LAB04_BASE_VM_CONTROL=yes`와 함께 대조군으로만 받는다. `require_isolated_server`(E7)는 노드 수를 보지 않고 호스트 이름과 kubeconfig만 본다(읽기 전용 스크립트용).
+- E8은 `cilium-operator` 복제본을, E9는 `cilium` DaemonSet의 `nodeSelector`를 바꾼다. 바꾸기 직전에 원래 값과 객체 UID를 `~/.local/state/cilium-lab/<kube-system UID>/cilium-w04/` 아래 파일(`w04-e8-operator.json`, `w04-e9-agent.json`)에 저장하고, 끝날 때(EXIT 트랩)와 `--restore`, `cleanup.sh`가 UID가 같을 때만 되돌린다. 복구 뒤에는 값을 다시 읽어 확인하고(E8은 복제본 수, E9는 nodeSelector와 에이전트 파드 Ready) 실패하면 종료 코드가 1이고 기록은 남는다. 기록이 남아 있으면 E8, E9는 새로 시작하지 않고 `bash week04/e8-operator-down.sh --restore`(E9도 같은 형식)를 먼저 하라고 멈춘다. Ctrl-C나 세션 끊김으로 증적 파이프가 먼저 끊겨도 복구가 중단되지 않도록 복구 출력은 `w04-recover.log`에 쓰고 끝에 화면으로 복사를 시도한다. 그래도 안 되면 블로그 본문 LAB 06, 07의 복구 명령으로 직접 되돌린다. 이 구조는 합성 입력과 가짜 kubectl로만 확인했고 실제 클러스터에서는 실행해 본 적이 없다.
 - `e2-pool-exhaustion.sh`만 대조군으로 기본 VM에서 돌릴 수 있고, `LAB04_BASE_VM_CONTROL=yes`를 명시해야 한다. 이때도 설치 값은 바꾸지 않고 여유가 `REPLICAS`보다 큰 경우에만 진행한다.
 - 객체는 `cilium-w04` 소유자 표시로 만들고 지운다(`common/ownership.sh`). 표시 없는 같은 이름의 객체는 건드리지 않는다.
 
 ## 2. 실행 순서 (VM 안)
+
+지시서(4장 IPAM 보강 작업 지시서)의 LAB 01~10과 이 저장소의 스크립트 ID는 이렇게 이어진다. 예전 E1~E4 이름은 그대로 두고 새 스크립트에 E6부터 번호를 붙였다.
+
+| 지시서 LAB | 우선순위 | 내용 | 스크립트 ID | 스크립트 | 상태 |
+| --- | --- | --- | --- | --- | --- |
+| 01 | P0 | IPAM 모드 확인 | LAB-04-E1 | `e1-podcidr.sh` | NOT RUN |
+| 02 | P0 | Node/CiliumNode CIDR 비교 | LAB-04-E1 | `e1-podcidr.sh` | NOT RUN |
+| 03 | P0 | Pod 생성/삭제와 IP 반환 | LAB-04-E6 | `e6-pod-release.sh` | NOT RUN, 신규 |
+| 04 | P1 | Worker 추가와 CIDR 할당 | LAB-04-E7 | `e7-worker-cidr.sh`(읽기 전용 골격, 노드 추가는 하지 않음) | NOT RUN, 신규 |
+| 05 | P0 | IP 고갈 재현과 이벤트 분석 | LAB-04-E2 | `e2-install-small-pool.sh`, `e2-pool-exhaustion.sh` | NOT RUN |
+| 06 | P1 | Operator 중단 영향 | LAB-04-E8 | `e8-operator-down.sh` | NOT RUN, 신규 |
+| 07 | P1 | Agent 중단 영향 | LAB-04-E9 | `e9-agent-down.sh` | NOT RUN, 신규 |
+| 08 | P1 | Multi-Pool 구성과 Pool별 할당 | LAB-04-E3, E4 | `e3-*.sh`, `e4-annotation-override.sh` | NOT RUN |
+| 09 | 선택 | CIDR 충돌과 라우팅 장애 분석 | LAB-04-E10 | `e10-cidr-conflict.sh`(점검만, 충돌 만들기는 절차) | NOT RUN, 신규 |
+| 10 | P1 | IPAM 모니터링과 장애 탐지 | LAB-04-E11 | `e11-monitoring.sh` | NOT RUN, 신규 |
+
+각 LAB의 목적, 사전 조건, 명령, 예상 결과, 실제 출력(전부 NOT RUN), 해석, 복구와 정리는 블로그 본문의 "직접 확인해 봅니다" 절에 있다. 표의 예상 값은 문서와 소스에서 나온 값이고 실행 결과가 아니다.
 
 ```bash
 cd /mnt/study-labs/Cilium
@@ -52,7 +72,13 @@ export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 | LAB-04-E3 | `bash week04/e3-install-multipool.sh` | `cilium-lab-mpool` | Cilium 설치 | `installCilium=false` VM |
 | LAB-04-E3 | `bash week04/e3-multipool-needed.sh` | `cilium-lab-mpool` | 풀, 네임스페이스, 워크로드 | 위 설치 |
 | LAB-04-E4 | `bash week04/e4-annotation-override.sh` | `cilium-lab-mpool` | 풀, 파드 | E3 설치(E3 실행은 불필요) |
-| LAB-04-E5 | `bash week04/cleanup.sh` | 세 VM 모두 | 삭제 | 없음 |
+| LAB-04-E6 | `bash week04/e6-pod-release.sh` | `cilium-lab-fault`(또는 ipam29) | 파드 하나 | cluster-pool VM, 남는 칸 2개 이상 |
+| LAB-04-E7 | `bash week04/e7-worker-cidr.sh before` 와 `after` | 격리 서버 노드 VM | 증적 폴더의 스냅샷 파일 하나(클러스터 쓰기 없음) | Worker는 사용자가 직접 추가(미검증) |
+| LAB-04-E8 | `bash week04/e8-operator-down.sh` (죽었으면 `--restore`) | `cilium-lab-fault` | 오퍼레이터 복제본 0으로, 파드 하나 | 격리 VM |
+| LAB-04-E9 | `bash week04/e9-agent-down.sh` (죽었으면 `--restore`) | `cilium-lab-fault` | cilium DaemonSet nodeSelector 변경, 파드 셋 | 격리 VM, 남는 칸 4개 이상 |
+| LAB-04-E10 | `bash week04/e10-cidr-conflict.sh [CIDR ...]` | 격리 VM(기본 VM도 읽기만이라 가능) | 없음(읽기 전용) | 없음 |
+| LAB-04-E11 | `bash week04/e11-monitoring.sh` | 격리 VM(기본 VM도 읽기만이라 가능) | 없음(읽기 전용) | 에이전트 지표는 켠 경우만 |
+| LAB-04-E5 | `bash week04/cleanup.sh` | 격리 VM과 기본 VM(노드 수 무관) | 삭제. E8/E9 복구 기록이 있으면 먼저 복구하고, 항목 하나가 실패해도 끝까지 가며 종료 코드 1 | 없음 |
 
 스크립트마다 `step` 제목, `OBSERVED`(그 실행의 출력), `EXPECTED`(계산값), `판정` 줄을 낸다. `EXPECTED`는 결과가 아니고, `판정`은 그 줄들의 비교일 뿐 원인을 확정하지 않는다. 환경 변수는 E2의 `REPLICAS`(기본 10, 2~20)와 E3의 `STEPS`(기본 `"10 30 31 40"`)가 있다.
 
@@ -67,6 +93,31 @@ export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 | 관찰 위치 | `cilium config view`, `CiliumNode`, `Node`, `operator-status`, 에이전트 `IPAM` 줄 | 에이전트 `IPv4: n/m`, `Allocated addresses`, 파드 `podIP`, `FailedCreatePodSandBox` 이벤트 | `CiliumNode`의 `spec.ipam.pools.requested`, `allocated`, `status.ipam.operator-status` | 두 파드의 `status.podIP`, `CiliumPodIPPool`의 CIDR |
 | 판정 근거 | `n/m`의 m이 254이고 객체별 값이 위와 같으면 일치 | 멈춘 파드마다 할당 실패 이벤트가 있고 n == m이면 노드 층 가득 참과 일치. 이벤트가 없으면 원인 미확정 | 30에서 1, 31에서 2면 30개 설명과 일치. 30에서 2면 설명과 다르다. 31에서 1이면 판정 보류 | IP가 각 풀 CIDR에 속하는지(`ip_in_cidr`)로 비교 |
 | 정리 | 없음 | `cleanup.sh`, VM 삭제(Mac) | `cleanup.sh`(E4 이어서 하면 나중에), VM 삭제 | `cleanup.sh`, VM 삭제 |
+
+### 새 실습의 설계 (E6~E11)
+
+| | E6 (LAB 03) | E8 (LAB 06) | E9 (LAB 07) | E7, E10, E11 |
+| --- | --- | --- | --- | --- |
+| 질문 | 파드를 지우면 IP가 반환되나 | 오퍼레이터가 없어도 새 파드가 IP를 받나 | 에이전트가 없을 때 기존, 새, 삭제 파드는 | 새 노드의 CIDR, 풀 충돌, 사용률 |
+| 예상(EXPECTED) | n이 n0+1이 됐다가 n0으로 돌아옴(소스) | 새 파드 IP 할당, podCIDRs 불변(소스, 추정) | 새 파드는 ContainerCreating, 삭제 요청은 대기열(소스). 기존 통신 유지는 가설 | 스크립트 안 EXPECTED 줄 |
+| 대조군 | 기준선 n0 | 오퍼레이터가 있을 때의 같은 값(기준선) | 에이전트가 있을 때의 ad-a, ad-c 통신 | before 스냅샷, 인자 없는 기본 풀 |
+| 바꿀 변수 1개 | 파드 1개 생성과 삭제 | 오퍼레이터 복제본 1 -> 0 | 에이전트 DaemonSet 파드 내림 | 없음(읽기) |
+| 정리 | `cleanup.sh` | EXIT 트랩이 기록한 복제본 수로 복구(UID 확인), `--restore`, `cleanup.sh` | EXIT 트랩이 nodeSelector 키 제거(UID 확인), `--restore`, `cleanup.sh` | 없음 |
+
+### LAB 04: Worker를 추가하면 CIDR은 어떻게 붙나 (절차의 뼈대, 전부 미검증)
+
+노드가 둘 이상 필요해 스크립트는 읽기 전용 비교(E7)만 둔다. 순서는 다음과 같다.
+
+1. 격리 서버 VM(`cilium-lab-fault`)에서 `bash week04/e7-worker-cidr.sh before`.
+2. 서버의 6443 포트에 닿는 두 번째 VM을 만들어 k3s 에이전트로 조인한다. 이 저장소에는 에이전트 노드용 VM 정의가 없고 Lima VM 사이 네트워크 구성은 확인한 적이 없다. 조인 절차는 k3s 문서를 따른다.
+3. 새 노드가 Ready이고 Cilium 에이전트가 Running인 뒤 `bash week04/e7-worker-cidr.sh after`.
+4. 정리: 두 번째 VM을 `limactl delete -f`로 지운다. 서버의 `Node` 객체 정리는 사용자가 확인한다.
+
+예상(문서와 소스 기준): 새 `CiliumNode`에 풀 안의 /24가 하나 붙고 기존 노드와 겹치지 않는다.
+
+### LAB 09: CIDR 충돌과 라우팅 장애 (선택, 점검은 E10, 충돌 만들기는 절차만)
+
+`e10-cidr-conflict.sh`는 풀 CIDR를 이 VM의 주소, 경로, 인자로 준 대역과 비교만 한다. 충돌을 일부러 만드는 단계(풀 안의 한 대역을 다른 인터페이스로 향하게 하는 경로 추가)는 스크립트로 두지 않았다. 격리 VM에서 `ip route` 출력을 먼저 저장하고, 추가한 경로를 반드시 지운 뒤 출력이 같은지 확인한다. 어떤 증상이 나올지는 예상하지 않았고 실행한 적이 없다(NOT RUN).
 
 ## 혼자 해보기
 
@@ -152,6 +203,8 @@ export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 bash week04/cleanup.sh    # 이 실습의 소유자 표시가 있는 파드, 워크로드, 네임스페이스, 풀만 지운다. Cilium은 지우지 않는다
 ```
 
+본문이나 이 README의 "스크립트 없이" 명령으로 직접 만든 객체(같은 이름의 nginx, `acme-corp`, `acme-pool`, `foobar-pool`, `override` 등)에는 소유 표시가 없어 `cleanup.sh`가 지우지 않고, 같은 이름을 쓰는 스크립트도 "기존 객체의 실습 소유권 불일치"로 거부한다. 스크립트와 섞어 쓰지 않고, 직접 만든 것은 `kubectl delete`로 따로 지운다.
+
 일회용 VM은 Mac에서 `limactl delete -f cilium-lab-ipam29`, `limactl delete -f cilium-lab-mpool`로 지운다. VM 안의 상태와 증적도 함께 없어지므로 필요한 출력은 먼저 옮긴다. 기본 `cilium-lab`은 다시 `limactl start cilium-lab`으로 켠다. 네임스페이스는 이 실습 전용이어야 한다. `acme-corp`, `w04-ipam`에 직접 만든 객체는 네임스페이스 삭제로 함께 지워진다.
 
 ## 블로그 결과 이미지 자리
@@ -174,9 +227,14 @@ bash week04/cleanup.sh    # 이 실습의 소유자 표시가 있는 파드, 워
 | E2 `e2-install-small-pool.sh`, `e2-pool-exhaustion.sh` | NOT RUN | 격리 VM에서 `installCilium=false` VM에 `--set` 덧붙인 helm install은 검증 기록이 없다 |
 | E3 `e3-install-multipool.sh`, `e3-multipool-needed.sh` | NOT RUN | VXLAN 터널에서 Multi-Pool 할당은 문서 지원표만 확인했다 |
 | E4 `e4-annotation-override.sh` | NOT RUN | |
-| E5 `cleanup.sh` | NOT RUN | |
+| E5 `cleanup.sh` | NOT RUN | 2026-12-20에 새 파드 이름(ip-release, op-down, ad-a, ad-b, ad-c) 삭제 줄을 더했다 |
+| E6 `e6-pod-release.sh`, E8 `e8-operator-down.sh`, E9 `e9-agent-down.sh` | NOT RUN | 새 스크립트. 가드와 EXIT 트랩 동작도 실행한 적 없다. 라벨(`io.cilium/app=operator`, `k8s-app=cilium`)과 대기열 경로는 차트와 소스 기준이고 확인이 필요하다 |
+| E7 `e7-worker-cidr.sh`, E10 `e10-cidr-conflict.sh`, E11 `e11-monitoring.sh` | NOT RUN | 읽기 전용. Worker 추가 방법과 `cilium-dbg metrics list` 지원은 미확인 |
+| `cilium-lab-fault` VM 생성 | NOT RUN | 기본 설치 값으로 만든 적 없음 |
 | 가드의 기본 VM 거부 동작 | NOT RUN | VM이 필요하다 |
-| `bash -n` (스크립트 8개와 `guard.sh`) | STATIC ONLY | 2026-12-19 통과 |
+| `bash -n` (스크립트 14개와 `guard.sh`) | STATIC ONLY | 2026-12-20 통과(E6~E11과 수정한 E1, cleanup, guard 포함, 검수 반영 뒤 다시 통과) |
+| 복구 구조(상태 파일, UID 비교, `--restore`, SIGPIPE에서의 EXIT 트랩) | STATIC ONLY | 가짜 `lab_kube`와 바로 닫히는 파이프로 Mac의 bash 5.3에서 확인했다(UID 불일치, patch 실패, 복구 확인 실패는 종료 코드 1이고 기록 유지, 성공은 기록 삭제). VM의 bash, 실제 kubectl, Ctrl-C 경로는 미확인 |
+| E10의 Cilium 인터페이스 제외와 CIDR 검증, `ipam_line` 파싱 | STATIC ONLY | 합성 `ip` 출력과 가짜 입력으로 확인했다. 실제 VM 출력은 미확인 |
 | `shellcheck` | NOT RUN | 개발 Mac에 설치돼 있지 않았다 |
 | 매니페스트 7개 YAML 파싱(`ruby` `YAML.load_stream`) | STATIC ONLY | 2026-12-19 통과. 스키마와 CRD 적용 검사는 하지 않았다 |
 | `cidr-worksheet.sh` 산술, `cidr_overlaps`, `ip_in_cidr` | STATIC ONLY | Mac에서 클러스터 없이 계산만 실행했다 |
