@@ -3,7 +3,7 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
+require_week11
 
 step "클러스터 밖 echo 서버와 client Pod"
 ensure_echo cilium-echo

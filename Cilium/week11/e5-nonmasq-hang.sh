@@ -4,13 +4,13 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
+require_week11
 kubectl -n kube-system get configmap ip-masq-agent >/dev/null 2>&1 && die "사용자 지정 ip-masq-agent 설정이 있다"
-docker inspect cilium-echo >/dev/null 2>&1 || die "echo 서버가 없다. e4 를 먼저 한다"
+require_echo cilium-echo
 
 cap_id=
 restore() {
-  [[ -z "$cap_id" ]] || docker rm -f "$cap_id" >/dev/null
+  [[ -z "$cap_id" ]] || remove_container cilium-echo-dump
   step "복구"
   lab_restore_helm nonmasq-hang
   [[ "${created_client:-false}" == false ]] || owned_delete pod client
@@ -38,6 +38,7 @@ created_client=true
 pod_ip="$(kubectl get pod client -o jsonpath='{.status.podIP}')"
 cap_id="$(docker create --name cilium-echo-dump --label "$LABEL" --network container:cilium-echo "$NETSHOOT" \
   tcpdump -i eth0 -nn -l port 8080)"
+record_container cilium-echo-dump "$(docker inspect -f '{{.Id}}' "$cap_id")"
 docker start "$cap_id" >/dev/null
 for _ in $(seq 20); do docker logs "$cap_id" 2>&1 | grep -q 'listening on' && break; sleep 1; done
 docker run --rm --network container:cilium-echo "$NETSHOOT" ip route get "$pod_ip"

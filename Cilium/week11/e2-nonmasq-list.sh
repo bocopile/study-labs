@@ -3,7 +3,7 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
+require_week11
 
 step "실행 전 확인: 사용자 지정 목록이 없어야 한다"
 kubectl -n kube-system get configmap ip-masq-agent >/dev/null 2>&1 && die "ip-masq-agent ConfigMap 이 있다. 기본 목록 검증이 아니다"

@@ -5,7 +5,7 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
+require_week11
 
 ensure_echo cilium-echo
 server="$(ip_of cilium-echo)"

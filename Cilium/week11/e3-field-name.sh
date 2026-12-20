@@ -3,7 +3,7 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
+require_week11
 
 step "CRD 스키마"
 if ! kubectl get crd ciliumegressgatewaypolicies.cilium.io >/dev/null 2>&1; then

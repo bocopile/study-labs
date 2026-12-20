@@ -3,9 +3,9 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
-kubectl get ciliumegressgatewaypolicy hr-egress >/dev/null || die "hr 정책이 없다. e6 부터"
-kubectl -n hr get pod hr-client >/dev/null || die "hr-client 가 없다. e6 부터"
+require_week11
+owned_require ciliumegressgatewaypolicy hr-egress || die "hr 정책이 없거나 이 실습의 것이 아니다. e6 부터"
+owned_require -n hr pod hr-client || die "hr-client 가 없거나 이 실습의 Pod 가 아니다. e6 부터"
 
 ensure_echo cilium-echo2
 server2="$(ip_of cilium-echo2)"

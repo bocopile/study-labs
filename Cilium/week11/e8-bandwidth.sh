@@ -4,7 +4,7 @@
 source "$(dirname "$0")/../common/kind/lib.sh"
 source "$(dirname "$0")/helpers.sh"
 record "$0" "$@"
-require_context
+require_week11
 
 restore() {
   owned_delete -f "$W11/manifests/bw-pods.yaml"
