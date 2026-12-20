@@ -1,0 +1,13 @@
+# LAB-06B-E2: w6b 네임스페이스의 LoadBalancer Service에만 주소를 주는 풀. 클러스터 범위 리소스다.
+# 192.0.2.0/24는 문서용 대역이라 밖에서 닿는지는 시험하지 않는다.
+apiVersion: "cilium.io/v2"
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: "w6b-pool"
+spec:
+  allowFirstLastIPs: "No"
+  blocks:
+  - cidr: "192.0.2.0/24"
+  serviceSelector:
+    matchLabels:
+      "io.kubernetes.service.namespace": "w6b"
