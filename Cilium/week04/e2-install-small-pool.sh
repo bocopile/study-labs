@@ -31,8 +31,8 @@ lab_kube -n kube-system rollout status deployment/coredns --timeout=180s
 
 step "관찰: 파드 목록과 에이전트의 IPAM 줄"
 lab_kube get pods -A -o wide
-read -r n m cidr <<<"$(agent_ipam)" || die "IPAM 줄을 읽지 못했다"
+line="$(agent_ipam)" || die "IPAM 줄을 읽지 못했다. 원인은 바로 위 메시지에 있다"
+read -r n m cidr <<<"$line"
 echo "OBSERVED(이 실행의 출력): IPv4: $n/$m allocated from $cidr"
-echo "EXPECTED(계산, 실행 결과 아님): 분모 m은 8 - 2 = 6, 노드의 CIDR은 두 /28 안의 /29 하나"
-[[ "$m" == 6 ]] && echo "판정: 분모 6이 계산과 일치" || echo "판정: 분모가 6이 아니다. 8에서 2를 뺀 설명을 그대로 믿지 않고 소스와 출력을 다시 읽는다"
+echo "OBSERVED: CiliumNode podCIDRs: $(lab_kube get ciliumnode -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.ipam.podCIDRs}{"\n"}{end}')"
 echo "다음: bash week04/e2-pool-exhaustion.sh"

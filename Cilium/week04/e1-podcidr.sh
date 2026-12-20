@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # LAB-04-E1 (지시서 LAB 01, 02). 이 VM의 IPAM 모드와 PodCIDR는 어느 객체에 적혀 있나?
 source "$(dirname "$0")/../common/lib.sh"
+source "$(dirname "$0")/guard.sh"
 [[ "$(hostname -s)" == lima-* ]] || die "Lima VM 안에서 실행한다"
 record "$0" "$@"
 require_context
+require_cilium_ready any   # DaemonSet cilium과 에이전트 파드 Ready를 먼저 본다(모드는 이 스크립트가 읽는다)
 
 # LAB 01 명령 목적: 이 클러스터의 IPAM 모드를 설정 맵에서 읽는다
 kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.ipam}{"\n"}'

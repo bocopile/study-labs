@@ -11,6 +11,7 @@ record "$0" "$@"
 LAB_OWNER=cilium-w04
 NGINX_IMAGE="${NGINX_IMAGE:-nginx:1.27.5}"
 step() { printf '\n== %s\n' "$*"; }
+if [[ "${1:-}" == --restore ]]; then LAB04_CILIUM_CHECK=skip; fi   # 복구는 Cilium 상태와 무관하게 돌아야 한다
 require_cluster_pool_vm deny
 NS=w04-ipam
 POD=op-down
@@ -31,7 +32,7 @@ fi
 orig="$(lab_kube -n kube-system get deployment "$DEP" -o jsonpath='{.spec.replicas}')" || die "deployment $DEP 를 읽지 못했다"
 [[ "$orig" =~ ^[1-9][0-9]*$ ]] || die "오퍼레이터 복제본이 $orig 이다. 이미 멈춘 상태에서는 시작하지 않는다(기록이 없으면 차트 값 기준으로 직접 되돌린다)"
 dep_uid="$(lab_kube -n kube-system get deployment "$DEP" -o jsonpath='{.metadata.uid}')" || die "deployment UID를 읽지 못했다"
-line="$(ipam_line)" || die "IPAM 줄을 읽지 못했다(cluster-pool 모드의 에이전트가 있어야 한다)"
+line="$(ipam_line)" || die "IPAM 줄을 읽지 못했다. 원인은 바로 위 메시지에 있다"
 read -r n0 m cidr <<<"$line"
 (( m - n0 >= 2 )) || die "남는 칸이 부족하다"
 
@@ -68,7 +69,7 @@ lab_kube -n kube-system wait --for=delete pod -l io.cilium/app=operator --timeou
 step "관찰 1: 이미 받은 PodCIDR는 그대로인가"
 after="$(lab_kube get ciliumnode -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.ipam.podCIDRs}{"\n"}{end}')"
 echo "OBSERVED: $after"
-[[ "$before" == "$after" ]] && echo "판정: CiliumNode의 podCIDRs 변화 없음" || echo "판정: podCIDRs가 달라졌다. 원인을 확정하지 않고 오퍼레이터 로그 없이는 해석하지 않는다"
+[[ "$before" == "$after" ]] && echo "관측: 오퍼레이터를 멈추기 전후 CiliumNode의 podCIDRs가 같다" || echo "관측: 오퍼레이터를 멈추기 전후 CiliumNode의 podCIDRs가 다르다(전: $before)"
 
 step "관찰 2: 오퍼레이터가 없는 동안 새 파드가 IP를 받나"
 [[ -z "$(lab_kube -n "$NS" get pod "$POD" --ignore-not-found -o name 2>/dev/null)" ]] || die "파드 $POD 가 이미 있다. week04/cleanup.sh 뒤 다시 실행한다"
@@ -76,10 +77,8 @@ owned_namespace "$NS"
 owned_run -n "$NS" "$POD" --image="$NGINX_IMAGE" --restart=Never
 if lab_kube -n "$NS" wait --for=condition=Ready "pod/$POD" --timeout=180s; then
   echo "OBSERVED: podIP=$(lab_kube -n "$NS" get pod "$POD" -o jsonpath='{.status.podIP}'), IPv4 $(ipam_line || echo 읽지-못함)"
-  echo "EXPECTED(소스상, 실행 결과 아님): 노드 PodCIDR는 에이전트의 로컬 할당기가 이미 갖고 있어 오퍼레이터 없이도 IP를 받는다"
-  echo "판정: 새 파드가 IP를 받았다(예상과 일치)"
 else
-  echo "판정: 새 파드가 Ready가 되지 않았다. 예상과 다르다. 이벤트를 읽는다"
+  echo "OBSERVED: 새 파드가 180초 안에 Ready가 되지 않았다. podIP='$(lab_kube -n "$NS" get pod "$POD" -o jsonpath='{.status.podIP}')'. 이벤트:"
   lab_kube -n "$NS" get events --sort-by=.lastTimestamp | tail -n 10
 fi
 

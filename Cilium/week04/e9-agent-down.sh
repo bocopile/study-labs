@@ -2,13 +2,14 @@
 # LAB-04-E9 (지시서 LAB 07, 쓰기, 에이전트를 잠시 멈춘다): 에이전트가 없을 때 기존 파드, 새 파드, 삭제하는 파드는 어떻게 되나?
 # 선행: 격리 cluster-pool VM(cilium-lab-fault 권장, 남는 칸 4개 이상). 기본 cilium-lab에서는 항상 거부한다.
 # 방법: cilium DaemonSet의 nodeSelector에 w04-pause=true를 더해 파드를 내린다. 변경 전 nodeSelector와 DaemonSet UID를 상태 파일에 저장하고, 끝나면(EXIT 트랩) UID를 확인한 뒤 그 키를 뺀다. 죽었으면 --restore(또는 cleanup.sh)로 되돌린다. 복구가 실패하면 종료 코드는 1이다. DaemonSet 자체는 지우지 않는다.
-# 상태: NOT RUN. 기존 파드의 통신 유지는 이 스크립트의 가설이고 문서나 소스로 확정한 값이 아니다.
+# 상태: NOT RUN.
 source "$(dirname "$0")/../common/lib.sh"
 source "$(dirname "$0")/guard.sh"
 [[ "$(hostname -s)" == lima-* ]] || die "Lima VM 안에서 실행한다"
 record "$0" "$@"
 LAB_OWNER=cilium-w04
 step() { printf '\n== %s\n' "$*"; }
+if [[ "${1:-}" == --restore ]]; then LAB04_CILIUM_CHECK=skip; fi   # 복구는 Cilium 상태와 무관하게 돌아야 한다
 require_cluster_pool_vm deny
 NS=w04-ipam
 DS="$W04_DS"
@@ -56,7 +57,7 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 
 step "기준선과 사전 파드: 에이전트가 있을 때 파드 둘(ad-a, ad-c)"
-line="$(ipam_line)" || die "IPAM 줄을 읽지 못했다(cluster-pool 모드의 에이전트가 있어야 한다)"
+line="$(ipam_line)" || die "IPAM 줄을 읽지 못했다. 원인은 바로 위 메시지에 있다"
 read -r n0 m cidr <<<"$line"
 (( m - n0 >= 4 )) || die "남는 칸이 $(( m - n0 ))개다. 4개 이상이 필요하다"
 for p in ad-a ad-c; do
@@ -78,16 +79,15 @@ echo "기록: $STATE (UID $ds_uid, 원래 nodeSelector $orig_sel). 죽으면 bas
 lab_kube -n kube-system patch ds "$DS" --type=json -p "[{\"op\":\"add\",\"path\":\"/spec/template/spec/nodeSelector/$KEY\",\"value\":\"true\"}]"
 lab_kube -n kube-system wait --for=delete pod -l k8s-app=cilium --timeout=120s || echo "(라벨은 차트 값 기준이라 확인이 필요하다)"
 
-step "관찰 1: 기존 파드끼리 통신이 유지되나(가설)"
+step "관찰 1: 에이전트가 없을 때 기존 파드끼리 TCP 80 연결"
 echo "OBSERVED: ad-a -> ad-c: $(tcp_check ad-a "$ipc")"
-echo "판정 보류: 한 번의 연결 성공으로 데이터 플레인 전체를 말하지 않는다. 실패하면 그 사실만 적는다"
+echo "참고: 한 번의 TCP 연결 결과이며 데이터 플레인 전체의 결과가 아니다"
 
 step "관찰 2: 새 파드(ad-b)는 IP를 받나"
 owned_run -n "$NS" ad-b --image="$NGINX_IMAGE" --restart=Never
-lab_kube -n "$NS" wait --for=condition=Ready pod/ad-b --timeout=60s || echo "(Ready 시간 초과는 예상되는 신호일 뿐 원인 판정이 아니다)"
+lab_kube -n "$NS" wait --for=condition=Ready pod/ad-b --timeout=60s || echo "(60초 안에 Ready가 되지 않았다. 아래 파드 상태와 이벤트를 읽는다)"
 lab_kube -n "$NS" get pod ad-b -o wide
 lab_kube -n "$NS" get events --sort-by=.lastTimestamp | tail -n 8
-echo "EXPECTED(소스상, 실행 결과 아님): CNI ADD가 에이전트 API에 닿지 못해 실패하고 파드는 ContainerCreating에 머문다"
 
 step "관찰 3: 에이전트가 없을 때 기존 파드(ad-c)를 지운다"
 owned_delete --no-wait -n "$NS" pod ad-c
@@ -95,7 +95,6 @@ sleep 20
 lab_kube -n "$NS" get pod ad-c -o wide --ignore-not-found
 echo "--- 삭제 대기열 디렉터리(경로는 소스의 defaults.DeleteQueueDir 기준, 확인 필요)"
 sudo ls -la /run/cilium/deleteQueue 2>&1 || true
-echo "EXPECTED(소스상): CNI DEL이 삭제 요청을 대기열 파일로 남기고 성공하며, 에이전트가 다시 시작할 때 처리한다. 그 전까지 IP는 반환되지 않는다"
 
 step "복구: 에이전트를 되돌리고 ad-b가 IP를 받는지, n이 어떻게 되는지 본다"
 w04_restore_agent && armed=no || die "에이전트 복구 실패(종료 코드 1). --restore 를 다시 실행한다"

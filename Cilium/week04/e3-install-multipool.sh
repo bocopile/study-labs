@@ -39,5 +39,4 @@ for _ in $(seq 1 24); do
 done
 lab_kube get ciliumpodippool
 lab_kube get ciliumpodippool default -o jsonpath='{.spec.ipv4}{"\n"}'
-echo "EXPECTED(설치 값): default 풀 하나, cidrs 10.10.0.0/16, maskSize 27, KubeProxyReplacement True"
 echo "다음: bash week04/e3-multipool-needed.sh"

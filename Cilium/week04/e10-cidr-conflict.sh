@@ -7,7 +7,7 @@ source "$(dirname "$0")/../common/lib.sh"
 source "$(dirname "$0")/guard.sh"
 [[ "$(hostname -s)" == lima-* ]] || die "Lima VM 안에서 실행한다"
 record "$0" "$@"
-require_lab_server
+require_lab_server any   # 에이전트 파드가 Ready인지만 본다(풀 CIDR는 설정 맵에서 읽고 모드는 따지지 않는다)
 step() { printf '\n== %s\n' "$*"; }
 
 # 인자 검사: cidr_range가 값을 산술 확장에 그대로 쓰므로 a.b.c.d/n 형식만 받는다.
@@ -57,14 +57,6 @@ for a in "$@"; do
     fi
   done
 done
-echo "EXPECTED(설치 값 기준, 실행 결과 아님): 기본 풀 10.42.0.0/16은 Cilium 자신의 인터페이스를 뺀 이 VM의 주소와 경로에 겹치지 않는다. 풀이 /8처럼 넓으면 겹침이 나올 수 있다"
-if (( ${#cands[@]} == 0 )); then
-  echo "판정 보류: 비교할 풀도 인자도 없다. 풀 CIDR를 인자로 준다"
-elif (( compared == 0 )); then
-  echo "판정 보류: 비교한 쌍이 0개다(VM에 비교할 주소와 경로가 없다)"
-elif (( hits == 0 )); then
-  echo "판정: 겹침 0건(비교 $compared 쌍, Cilium 자신의 인터페이스와 경로는 제외, 비교한 대상 안에서만)"
-else
-  echo "판정: 겹침 $hits 건. 노드 주소나 경로와 겹치는 풀은 라우팅 장애의 원인 후보다(원인 확정 아님)"
-fi
+echo "관측: 후보 ${#cands[@]}개, 비교한 쌍 $compared 개, 겹침 $hits 건(Cilium 자신의 인터페이스와 경로는 제외, 비교한 대상 안에서만)"
+(( ${#cands[@]} > 0 )) || echo "비교할 풀도 인자도 없다. 풀 CIDR를 인자로 준다"
 echo "주의: 앞으로 배정될 풀 목록 전체와 비교하려면 후보를 인자로 더한다. Cilium 자신의 경로는 제외했으므로 풀 안의 다른 노드 PodCIDR 경로는 여기서 보지 않는다"

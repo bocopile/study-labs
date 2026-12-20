@@ -2,7 +2,7 @@
 # LAB-04-E7 (지시서 LAB 04, 읽기 전용 골격): Worker를 추가하기 전과 뒤의 노드별 PodCIDR를 비교한다.
 # 사용: bash week04/e7-worker-cidr.sh before     (Worker 추가 전, 스냅샷 저장)
 #       bash week04/e7-worker-cidr.sh after      (Worker 추가 뒤, 비교)
-# 이 스크립트는 Worker를 추가하지 않는다. 노드 추가는 격리 환경에서 사용자가 직접 한다. 절차의 뼈대와 미검증 항목은 week04/README.md의 "LAB 04" 절에 있다.
+# 이 스크립트는 Worker를 추가하지 않는다. 노드 추가는 격리 환경에서 사용자가 직접 한다. 절차의 뼈대와 확인하지 못한 항목은 week04/README.md의 "LAB 04" 절에 있다.
 # 실행 위치: 서버 노드 VM(cilium-lab-fault 등 격리 VM). 쓰기는 증적 폴더의 스냅샷 파일 하나뿐이고 클러스터에는 쓰지 않는다.
 # 상태: NOT RUN. Worker 추가 방법 자체는 이 저장소에서 검증한 적이 없다.
 source "$(dirname "$0")/../common/lib.sh"
@@ -42,7 +42,7 @@ while IFS=$'\t' read -r name cidrs; do
   if ! awk -F'\t' -v n="$name" '$1 == n {f = 1} END {exit !f}' "$snap"; then
     new=$((new + 1))
     echo "OBSERVED: 새 노드 $name 의 PodCIDR = ${cidrs:-(비어 있음)}"
-    [[ -n "$cidrs" ]] || { echo "  PodCIDR가 비어 있다. 오퍼레이터 오류와 에이전트 로그를 본다(판정 보류)"; bad=$((bad + 1)); }
+    [[ -n "$cidrs" ]] || { echo "  PodCIDR가 비어 있다. 오퍼레이터 오류와 에이전트 로그를 본다"; bad=$((bad + 1)); }
   fi
 done <<<"$cur"
 for ((i = 0; i < ${#all[@]}; i++)); do
@@ -52,11 +52,5 @@ for ((i = 0; i < ${#all[@]}; i++)); do
     fi
   done
 done
-echo "EXPECTED(문서와 소스상, 실행 결과 아님): 새 노드마다 풀 안의 /24 하나가 배정되고 다른 노드와 겹치지 않는다"
-if (( new == 0 )); then
-  echo "판정 보류: 새 노드가 보이지 않는다. Worker 추가와 CiliumNode 생성을 먼저 확인한다"
-elif (( bad == 0 )); then
-  echo "판정: 새 노드 $new 개가 PodCIDR를 받았고 겹침 없음"
-else
-  echo "판정: 문제 $bad 건. 원인을 확정하지 않고 오퍼레이터의 operator-status와 로그를 읽는다"
-fi
+echo "관측: 새 노드 $new 개, 비어 있는 PodCIDR와 겹침의 합 $bad 건"
+(( new > 0 )) || echo "새 노드가 보이지 않는다. Worker 추가와 CiliumNode 생성을 먼저 확인한다"
