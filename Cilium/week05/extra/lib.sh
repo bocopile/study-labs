@@ -1,6 +1,6 @@
 # 5주차 스크립트가 source 한다. "호스트"는 파드 둘이 있는 kind-worker 노드의 네트워크 네임스페이스다
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/kind/lib.sh"
-LAB_OWNER=cilium-week05
+LAB_OWNER=cilium-w05
 M="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/manifests"
 NODE=kind-worker
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-05-E1 정리: 직접 확인하기의 Pod 삭제와 잔여 상태 확인
+# LAB-05-E1 정리: E1이 만든 pod-a, pod-b 삭제와 잔여 상태 확인(소유 표시 cilium-w05가 있는 것만)
 source "$(dirname "$0")/../common/lib.sh"
 record "$0" "$@"
 LAB_OWNER=cilium-w05
