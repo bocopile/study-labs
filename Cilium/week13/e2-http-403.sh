@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# LAB-13-E2 (쓰기): HTTP 규칙의 403 과 백엔드가 보는 출처 IP. 선행: common/kind/up.sh week13
+# LAB-13-E2 (쓰기, 환경 B): HTTP 규칙의 403 과 백엔드가 보는 출처 IP. 선행: common/kind/up.sh week13
+# 이미지(nginx, netshoot)를 받으므로 VM 의 외부 접속이 필요하다(환경 D). 출력에 파드와 노드의 내부 IP가 들어간다.
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_l7
 
 step "백엔드(kind-worker)와 클라이언트(kind-worker2), 정책 전"
 ensure_ns "$NS_LAB"
 owned_delete -n "$NS_LAB" cnp
+require_no_foreign_cnp "$NS_LAB"
 owned_apply -n "$NS_LAB" -f "$M/blog-web.yaml"
 kubectl -n "$NS_LAB" rollout status deploy/web --timeout=180s
 kubectl -n "$NS_LAB" wait --for=condition=Ready pod/client --timeout=180s

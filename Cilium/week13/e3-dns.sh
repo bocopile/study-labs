@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# LAB-13-E3 (쓰기): DNS 규칙만 있을 때의 증상과 점 유무. 선행: common/kind/up.sh week13. 외부 접속 필요
+# LAB-13-E3 (쓰기, 환경 B·D): DNS 규칙만 있을 때의 증상과 점 유무. 선행: common/kind/up.sh week13. 외부 접속 필요
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_l7
 
 step "선행 확인: 외부 접속"
 ensure_ns "$NS_LAB"
 owned_delete -n "$NS_LAB" cnp
+require_no_foreign_cnp "$NS_LAB"
 probe_pod probe probe
 expect_code '[1-5][0-9][0-9]' "probe -> https://cilium.io (정책 없음)" "$NS_LAB" probe -I https://cilium.io
 [[ $TABLE_FAIL -eq 0 ]] || die "외부 접속이 안 된다. E3, E4 는 BLOCKED"

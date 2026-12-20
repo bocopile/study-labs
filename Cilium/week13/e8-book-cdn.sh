@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# LAB-13-E8 (쓰기, 책 p281~282): 같은 CDN IP 를 쓰면 toFQDNs 를 우회할 수 있다. 선행: e6. 외부 DNS/CDN 상태에 달려 판정하지 않는다
+# LAB-13-E8 (쓰기, 환경 B·D, 책 p281~282): 같은 CDN IP 를 쓰면 toFQDNs 를 우회할 수 있다. 선행: e6. 외부 DNS/CDN 상태에 달려 판정하지 않는다
+# test 파드는 E6 이 만든 것(소유 표시 있음)이어야 한다. E7 의 정책 client 는 tls-test 만 고르므로 test 파드를 건드리지 않는다.
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
-ensure_ns "$NS_BOOK"
+require_l7
+require_book_test_pod
 owned_delete -n "$NS_BOOK" cnp
+require_no_foreign_cnp "$NS_BOOK"
 owned_apply -n "$NS_BOOK" -f "$M/fqdn-policy.yaml"
 kubectl -n "$NS_BOOK" wait --for=condition=Ready pod/test --timeout=60s
 

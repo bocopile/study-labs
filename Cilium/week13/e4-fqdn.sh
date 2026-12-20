@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# LAB-13-E4 (쓰기): rules.dns 유무 비교, toFQDNs 허용과 거부, 학습된 캐시. 선행: e3 통과. 외부 접속 필요
+# LAB-13-E4 (쓰기, 환경 B·D): rules.dns 유무 비교, toFQDNs 허용과 거부, 학습된 캐시. 선행: e3 통과. 외부 접속 필요
+# docs.cilium.io 가 노드의 FQDN 캐시에 남아 있으면 멈춘다(TTL 이 끝난 뒤 다시 한다).
 source "$(dirname "$0")/lib-week.sh"
 record "$0" "$@"
-require_context
+require_l7
 ensure_ns "$NS_LAB"
 owned_delete -n "$NS_LAB" cnp
+require_no_foreign_cnp "$NS_LAB"
 owned_delete -n "$NS_LAB" pod fqtest fqtest2
 curl_row() {
   local rc=0
