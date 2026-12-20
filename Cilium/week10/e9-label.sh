@@ -3,6 +3,8 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
+require_frr
 
 frr_ip="$(node_ip w10-frr)"; vip="$(svc_ip httpd-bgp)"
 has_route() { docker exec w10-frr vtysh -c 'show ip route bgp' | grep -q "$vip/32"; }

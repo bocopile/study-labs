@@ -3,6 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
 
 step "노드와 라벨"
 kubectl get node -o wide

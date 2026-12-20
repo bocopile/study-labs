@@ -3,6 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
 
 holder="$(lease_holder)"
 [[ -n "$holder" ]] || die "Lease 가 없다. e4 를 먼저 한다"

@@ -1,5 +1,6 @@
 # 10주차 공통 함수. 각 스크립트가 source 한다.
 source "$(dirname "${BASH_SOURCE[0]}")/../common/kind/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/guard.sh"
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 M="$W/manifests"
 NETSHOOT="nicolaka/netshoot:v0.14@sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2"
@@ -60,24 +61,20 @@ lease_holder() {
     | awk '/^cilium-l2announce-default[-.]httpd /{print $2}'
 }
 
-# 같은 L2(kind 네트워크)의 클라이언트 컨테이너
+# 같은 L2(kind 네트워크)의 클라이언트 컨테이너. 없으면 만들고 ID를 기록한다
 ensure_client() {
-  if docker inspect w10-client >/dev/null 2>&1; then
-    [[ "$(docker inspect -f '{{index .Config.Labels "lab"}}' w10-client)" == cilium-w10 ]] ||
-      die "w10-client 소유권 불일치"
+  local id
+  if docker inspect --type container w10-client >/dev/null 2>&1; then
+    container_owned w10-client || die "w10-client 가 이 실습의 컨테이너가 아니다(소유 라벨 또는 기록된 ID 불일치). 직접 확인한다"
+    [[ "$(docker inspect -f '{{.State.Running}}' w10-client)" == true ]] || die "w10-client 가 실행 중이 아니다. cleanup.sh 후 e3 를 다시 한다"
     return
   fi
-  docker run -d --name w10-client --label lab=cilium-w10 --network kind --cap-add NET_ADMIN --cap-add NET_RAW \
-    "$NETSHOOT" sleep infinity >/dev/null
+  id="$(docker run -d --name w10-client --label lab=cilium-w10 --network kind --cap-add NET_ADMIN --cap-add NET_RAW \
+    "$NETSHOOT" sleep infinity)" || die "w10-client 를 만들지 못했다"
+  record_container w10-client "$id"
 }
 client_curl() {
   local rc=0 code
   code="$(docker exec w10-client curl -m 5 -s -o /dev/null -w '%{http_code}' "$1")" || rc=$?
   echo "client $1 -> code=$code exit=$rc"
-}
-
-rm_container() {
-  local ids
-  ids="$(docker ps -aq --filter "name=^/$1$" --filter "label=lab=cilium-w10")" || return
-  [[ -z "$ids" ]] || docker rm -f "$ids" >/dev/null
 }

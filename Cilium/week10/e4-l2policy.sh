@@ -3,6 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
 
 step "정책 적용 (책의 nodeSelector 와 interfaces 를 그대로 쓴다)"
 owned_apply -f "$M/l2policy.yaml"

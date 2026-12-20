@@ -3,6 +3,8 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
+require_kpr
 
 step "변경 전 값"
 cilium config view | grep -i -E 'l2|k8s-client' || echo "(해당 키 없음)"

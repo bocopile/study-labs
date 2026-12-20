@@ -3,6 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
 
 step "주소는 있고 광고는 없다"
 kubectl get ciliuml2announcementpolicy

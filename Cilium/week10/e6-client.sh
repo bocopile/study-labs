@@ -3,6 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 record "$0" "$@"
 require_context
+require_env_b
 
 holder="$(lease_holder)"; vip="$(svc_ip httpd)"
 [[ -n "$holder" && -n "$vip" ]] || die "Lease 또는 EXTERNAL-IP 가 없다"
