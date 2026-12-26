@@ -41,7 +41,7 @@ VM 초기 설정은 Cilium이 준비되면 완료 표식을 기록한다. 이후
 | http://localhost:9090 | Prometheus |
 
 - 한 번에 하나의 VM만 켠다(3000, 9090 포트 충돌). `create-vm.sh`는 다른 cilium-lab* VM을 멈춘다.
-- `installCilium=false`로 만든 VM은 Cilium을 설치한 뒤 `bash common/install-monitoring.sh`를 실행한다. week04 `e2-install-small-pool.sh`, `e3-install-multipool.sh`는 설치 끝에 이를 자동 호출한다.
+- `installCilium=false`로 만든 VM은 Cilium을 설치한 뒤 `bash common/install-monitoring.sh`를 실행한다. week04 `e3-install-multipool.sh`는 설치 끝에 이를 자동 호출한다. `e2-install-small-pool.sh`로 만든 VM에는 설치하지 않는다. 노드 몫이 `/29`라 Grafana와 Prometheus 파드가 실습에 쓸 IP를 차지한다.
 - 이미 만든 VM에는 `install-monitoring.sh` 머리말의 `helm upgrade`로 지표를 켠 뒤 같은 스크립트를 실행한다. Cilium 에이전트가 재시작한다.
 - 매니페스트는 v1.20.5 태그에서 받아 sha256으로 검증한다. 설치 실패는 VM 생성을 막지 않으며 위 스크립트를 다시 실행하면 된다.
 - Pod IP 사용률 같은 IPAM 지표는 Prometheus 화면에서 `cilium_ip_addresses`, `cilium_ipam_capacity`로 조회한다(week04 E11 참고).
