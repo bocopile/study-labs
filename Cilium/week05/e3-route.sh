@@ -11,14 +11,20 @@ require_pods
 step "pod-a의 경로와 eth0"
 routes="$(lab_kube -n default exec pod-a -- ip route)"
 echo "$routes"
+# 예상(미실행): 기본 경로의 via는 cilium_host의 주소, mtu는 1450(기반 MTU 1500에서 터널 50을 뺀 값)
+#   default via <cilium_host IP> dev eth0 mtu 1450
+#   <cilium_host IP> dev eth0 scope link
 link="$(lab_kube -n default exec pod-a -- ip link show eth0)"
 echo "$link"
+# 예상(미실행): eth0@if<번호> ... mtu 1500. 장치 MTU는 줄지 않고 경로 MTU만 준다
 
 step "호스트의 cilium_host 주소, cilium_host와 cilium_net 상세"
 host_addr="$(ip -4 -br addr show dev cilium_host)"
 echo "$host_addr"
+# 예상(미실행): cilium_host@cilium_net  UP  <위의 via와 같은 IP>/32
 ip -d link show cilium_host
 ip -d link show cilium_net
+# 예상(미실행): 두 장치 모두 veth이고 이름이 cilium_host@cilium_net, cilium_net@cilium_host로 서로를 가리킨다
 
 step "판정 근거(두 값의 비교일 뿐 원인을 확정하지 않는다)"
 via="$(awk '$1 == "default" {print $3; exit}' <<<"$routes")"

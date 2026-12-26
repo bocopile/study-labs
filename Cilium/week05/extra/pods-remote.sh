@@ -7,3 +7,4 @@ require_context
 kubectl apply -f "$M/pods-remote.yaml"
 require_remote_pods
 kubectl get pod pod-a pod-c -o wide
+# 예상(미실행): 둘 다 1/1 Running, pod-a의 NODE는 kind-worker, pod-c의 NODE는 kind-worker2

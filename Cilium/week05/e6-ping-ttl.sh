@@ -39,12 +39,18 @@ done
 grep -q 'listening on' "$tmp/err" || die "tcpdump가 대기 상태가 되지 않았다: $(cat "$tmp/err")"
 ping_out="$(lab_kube -n default exec pod-a -- ping -c 2 "$POD_B_IP")"
 echo "$ping_out"
+# 예상(미실행): 응답 두 줄 모두 ttl=63, 손실 0%
+#   64 bytes from <pod-b IP>: icmp_seq=1 ttl=63 time=.. ms
 wait "$cap" || echo "캡처가 4개를 채우지 못하고 끝났다(30초 제한)"
 cat "$tmp/cap" "$tmp/err"
+# 예상(미실행): ICMP 패킷 네 개(요청 2, 응답 2). UDP 8472나 VXLAN 헤더는 없다
+#   요청 <pod-a IP> > <pod-b IP>: ICMP echo request   ttl 63(보내는 쪽 lxc에서 이미 1 줄었다)
+#   응답 <pod-b IP> > <pod-a IP>: ICMP echo reply     ttl 64(pod-b가 막 보낸 값)
 
 step "ping 후 cilium_vxlan 카운터"
 ip -s link show cilium_vxlan
 after="$(vxlan_packets)"
+# 예상(미실행): RX, TX의 packets 값이 ping 전과 같다. 같은 노드라 터널 장치를 지나지 않는다
 
 step "판정 근거"
 ttls="$(grep -oE 'ttl=[0-9]+' <<<"$ping_out" | sort -u | tr '\n' ' ' || true)"

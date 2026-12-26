@@ -22,6 +22,11 @@ else
   where="VM 셸"
 fi
 echo "$out"
+# 예상(미실행): 장치마다 붙은 프로그램 이름. TCX면 tcx/ingress, tcx/egress로 표시된다
+#   lxc<..>        ingress cil_from_container
+#   cilium_host    ingress cil_to_host,       egress cil_from_host
+#   cilium_vxlan   ingress cil_from_overlay,  egress cil_to_overlay
+#   물리 장치      ingress cil_from_netdev,   egress cil_to_netdev
 
 step "판정 근거(이름이 목록에 있는지만 센다. 장치와 방향 대조는 위 출력을 본문 표와 직접 맞춘다)"
 echo "출력 위치: $where"

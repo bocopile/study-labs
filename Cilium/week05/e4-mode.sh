@@ -10,14 +10,20 @@ require_context
 step "에이전트 상태: Routing, Attach Mode, Masquerading"
 status="$(lab_kube -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status --verbose)"
 grep -E 'Routing|Attach Mode|Masquerading' <<<"$status" || echo "(해당 줄 없음)"
+# 예상(미실행): (줄 순서와 공백은 다를 수 있다)
+#   Routing:       Network: Tunnel [vxlan]   Host: Legacy
+#   Attach Mode:   TCX
+#   Masquerading:  IPTables [IPv4: Enabled, IPv6: Disabled]
 
 step "설정 맵 키"
 cm="$(lab_kube -n kube-system get cm cilium-config -o yaml)"
 grep -E 'routing-mode|tunnel-protocol|enable-tcx|enable-endpoint-routes|auto-direct-node-routes|ipv4-native-routing-cidr|enable-host-legacy-routing|monitor-aggregation' <<<"$cm" ||
   echo "(해당 키 없음)"
+# 예상(미실행): routing-mode: tunnel, tunnel-protocol: vxlan, monitor-aggregation: medium. 나머지 키는 없을 수 있다
 
 step "커널"
 uname -r
+# 예상(미실행): 커널 버전 한 줄. TCX로 붙으려면 6.6 이상이어야 한다
 
 step "판정 근거"
 echo "OBSERVED: $(grep -E 'Host:' <<<"$status" | head -n 1 | sed 's/^ *//' || true)"
