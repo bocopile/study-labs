@@ -22,7 +22,7 @@ else
   where="VM 셸"
 fi
 echo "$out"
-# 예상(미실행): 장치마다 붙은 프로그램 이름. TCX면 tcx/ingress, tcx/egress로 표시된다
+# 예상: 장치마다 붙은 프로그램 이름. TCX면 tcx/ingress, tcx/egress로 표시된다
 #   lxc<..>        ingress cil_from_container
 #   cilium_host    ingress cil_to_host,       egress cil_from_host
 #   cilium_vxlan   ingress cil_from_overlay,  egress cil_to_overlay
@@ -33,5 +33,5 @@ echo "출력 위치: $where"
 for prog in cil_from_container cil_to_container cil_to_host cil_from_host cil_from_netdev cil_to_netdev cil_from_overlay cil_to_overlay; do
   if grep -q "$prog" <<<"$out"; then echo "있음: $prog"; else echo "없음: $prog"; fi
 done
-echo "EXPECTED(본문 표, 실행 결과 아님): cil_to_container는 endpoint routes가 꺼져 있으면 없을 수 있고, 나머지는 설정에 따라 있다. cil_to_netdev는 kube-proxy replacement에서 있을 것으로 기대한다"
+# 예상(본문 표): cil_to_container는 endpoint routes가 꺼져 있으면 없을 수 있고, 나머지는 설정에 따라 있다. cil_to_netdev는 kube-proxy replacement에서 있을 것으로 기대한다
 echo "lxc_health는 health endpoint의 호스트 쪽 장치이고 Pod의 짝이 아니다"

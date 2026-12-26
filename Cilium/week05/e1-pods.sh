@@ -15,10 +15,10 @@ for p in pod-a pod-b; do
 done
 lab_kube -n default wait --for=condition=Ready pod/pod-a pod/pod-b --timeout=120s ||
   die "Pod 준비 실패: kubectl -n default describe pod pod-a pod-b로 ImagePullBackOff 등을 확인한다"
-# 예상(미실행): pod/pod-a created, pod/pod-b created 다음에 pod/pod-a condition met, pod/pod-b condition met
+# 예상: pod/pod-a created, pod/pod-b created 다음에 pod/pod-a condition met, pod/pod-b condition met
 lab_kube -n default get pod pod-a pod-b -o wide
-# 예상(미실행): 두 Pod 모두 1/1 Running, IP는 10.42.0.0/16 안, NODE는 둘 다 lima-cilium-lab
+# 예상: 두 Pod 모두 1/1 Running, IP는 10.42.0.0/16 안, NODE는 둘 다 lima-cilium-lab
 #   NAME    READY   STATUS    RESTARTS   AGE   IP            NODE
 #   pod-a   1/1     Running   0          ..    10.42.<..>    lima-cilium-lab
 #   pod-b   1/1     Running   0          ..    10.42.<..>    lima-cilium-lab
-# [중지 조건 - 판정 기준이며 예상 결과가 아니다] ImagePullBackOff 또는 120초 시간 초과
+# [중지 조건] ImagePullBackOff 또는 120초 시간 초과

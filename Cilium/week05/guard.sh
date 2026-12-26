@@ -1,7 +1,7 @@
 # week05 k3s 스크립트(환경 A) 공용. common/lib.sh를 먼저 source한다.
 #
 # 이미지는 kind용 week05/extra/manifests/pods.yaml과 같은 태그와 digest다.
-# 이 digest는 extra 매니페스트에서 가져왔고 이번에 레지스트리에서 다시 확인하지 않았다(arm64 VM에서 받아지는지는 실행 전 미확인).
+# 이 digest는 extra 매니페스트에서 가져왔고 이번에 레지스트리에서 다시 확인하지 않았다.
 NETSHOOT_IMAGE='nicolaka/netshoot:v0.14@sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2'
 
 step() { printf '\n== %s\n' "$*"; }
