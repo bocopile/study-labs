@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LAB-05-E8 (읽기 전용, ping 트래픽만 만든다): 같은 노드 ping의 monitor --type trace 출력에 <- endpoint, -> endpoint 줄이 있는가?
+# LAB-05-E8 (읽기 전용, ping 트래픽만 만든다): 같은 노드 ping의 monitor --type trace 출력에 요청과 응답의 -> endpoint 줄이 있는가?
 # 환경 A(k3s cilium-lab). 선행: week05/e1-pods.sh. kind용 변형은 week05/extra/e8-monitor.sh(환경 B)이며 endpoint ID 두 개로 grep한다.
 # 본문은 /tmp/w05-monitor.txt에 쓰고 이 스크립트는 임시 디렉터리를 써서 끝에 지운다.
 source "$(dirname "$0")/../common/lib.sh"
@@ -33,9 +33,9 @@ grep 'endpoint' "$tmp/mon" | head -n 40 || true
 
 step "판정 근거"
 echo "OBSERVED: pod-a ID=$A_ID, pod-b ID=$B_ID"
-echo "EXPECTED(소스 읽기 기준, 실행 결과 아님): pod-a ID가 붙은 <- endpoint 줄과 pod-b ID가 붙은 -> endpoint 줄"
-if grep -qE "<- endpoint $A_ID([^0-9]|$)" "$tmp/mon" && grep -qE -e "-> endpoint $B_ID([^0-9]|$)" "$tmp/mon"; then
-  echo "판정: 두 줄이 모두 있다(처음과 끝 관측점을 지났다)"
+echo "EXPECTED(소스 읽기 기준, 실행 결과 아님): 요청은 pod-b ID, 응답은 pod-a ID가 붙은 -> endpoint 줄. 기본값 medium은 보낸 쪽(<- endpoint) 이벤트를 내지 않는다(bpf/lib/trace.h emit_trace_notify)"
+if grep -qE -e "-> endpoint $A_ID([^0-9]|$)" "$tmp/mon" && grep -qE -e "-> endpoint $B_ID([^0-9]|$)" "$tmp/mon"; then
+  echo "판정: 요청과 응답이 각각 목적지 Pod로 전달됐다"
 else
   echo "판정 보류: 두 줄 중 하나 이상이 없다. monitor-aggregation 값과 줄 수(집계 때문에 패킷마다 줄이 나오지 않을 수 있다)를 먼저 본다"
   echo "(원본 앞부분)"; head -n 20 "$tmp/mon"
