@@ -114,6 +114,20 @@ provision:
     cilium status --wait
     mkdir -p "$state"
     touch "$state/complete"
+- mode: system
+  script: |
+    #!/bin/bash
+    # Grafana/Prometheus. Cilium 이 설치된 VM 에서만 한 번 설치한다. 실패해도 VM 생성은 끝낸다.
+    [[ "$PARAM_installCilium" == true ]] || exit 0
+    state=/var/lib/cilium-lab-bootstrap
+    [[ ! -f "$state/monitoring-complete" ]] || exit 0
+    [[ -f "$state/complete" ]] || exit 0
+    if timeout 60s bash -c 'until test -r /mnt/study-labs/Cilium/common/install-monitoring.sh; do sleep 2; done' &&
+       bash /mnt/study-labs/Cilium/common/install-monitoring.sh; then
+      touch "$state/monitoring-complete"
+    else
+      echo "경고: 모니터링 설치 실패. VM 안에서 'sudo bash /mnt/study-labs/Cilium/common/install-monitoring.sh' 로 다시 실행한다" >&2
+    fi
 probes:
 - description: "k3s API와 도구, Cilium 설치 확인"
   script: |
@@ -128,6 +142,7 @@ probes:
   hint: |
     VM 안의 /var/log/cloud-init-output.log 와 sudo journalctl -u k3s 를 확인한다.
 message: |
+  Grafana: http://localhost:3000  Prometheus: http://localhost:9090  (installCilium=true 일 때)
   limactl shell cilium-lab
   cd /mnt/study-labs/Cilium
   bash common/doctor.sh   # installCilium=false 로 만들었으면 week03/README.md 순서를 따른다

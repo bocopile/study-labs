@@ -27,6 +27,7 @@ lab_helm install cilium cilium --repo https://helm.cilium.io --version "$CILIUM_
   --set ipam.operator.clusterPoolIPv4MaskSize=29 \
   --set 'ipam.operator.clusterPoolIPv4PodCIDRList={10.0.42.0/28,10.0.84.0/28}'
 cilium status --wait
+bash "$ROOT/common/install-monitoring.sh" || echo "경고: Grafana 설치 실패(실습에는 영향 없음). bash common/install-monitoring.sh 로 다시 시도한다"
 lab_kube -n kube-system rollout status deployment/coredns --timeout=180s
 
 step "관찰: 파드 목록과 에이전트의 IPAM 줄"

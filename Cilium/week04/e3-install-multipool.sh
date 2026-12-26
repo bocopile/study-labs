@@ -27,6 +27,7 @@ lab_helm install cilium cilium --repo https://helm.cilium.io --version "$CILIUM_
   --set 'ipam.operator.autoCreateCiliumPodIPPools.default.ipv4.cidrs={10.10.0.0/16}' \
   --set ipam.operator.autoCreateCiliumPodIPPools.default.ipv4.maskSize=27
 cilium status --wait
+bash "$ROOT/common/install-monitoring.sh" || echo "경고: Grafana 설치 실패(실습에는 영향 없음). bash common/install-monitoring.sh 로 다시 시도한다"
 
 step "확인: 모드, KubeProxyReplacement, default 풀"
 mode="$(lab_kube -n kube-system get configmap cilium-config -o jsonpath='{.data.ipam}')"

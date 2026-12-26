@@ -11,7 +11,22 @@ ipam:
     clusterPoolIPv4MaskSize: 24
 operator:
   replicas: 1
+  prometheus:
+    enabled: true
 hubble:
   enabled: true
   relay:
     enabled: false
+  # Grafana 대시보드(common/install-monitoring.sh)가 읽는 지표. 켜도 지표 포트만 열리고 수집기는 따로 설치한다.
+  metrics:
+    enabled:
+    - dns
+    - drop
+    - tcp
+    - flow
+    - port-distribution
+    - icmp
+    - http
+# 에이전트(9962)와 오퍼레이터(9963) 지표. 파드 어노테이션으로 Prometheus가 찾는다.
+prometheus:
+  enabled: true

@@ -48,4 +48,5 @@ VM 안:
   cd /mnt/study-labs/Cilium
   export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
   $next
+Grafana(Cilium이 설치된 VM): http://localhost:3000   (installCilium=false 는 Cilium 설치 뒤 bash common/install-monitoring.sh)
 EOF
